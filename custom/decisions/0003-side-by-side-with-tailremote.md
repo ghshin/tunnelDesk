@@ -16,7 +16,8 @@
 
 | 항목 | TailRemote | TunnelDesk |
 |---|---|---|
-| 실행 파일, 명령어 | `TailRemote.exe`, `tailremote` | `TunnelDesk.exe`, `tunneldesk` |
+| 실행 파일, 명령어 | `TailRemote.exe`, `TailRemote.app`, `tailremote` | `TunnelDesk.exe`, `TunnelDesk.app`, `tunneldesk` |
+| macOS 앱 식별자 | `com.reddawn.tailremote` | `io.github.ghshin.tunneldesk` |
 | 설정, 레지스트리, 서비스, 방화벽 규칙 | TailRemote | TunnelDesk |
 | 직접 연결 기본 포트 | 7444 | 7445 |
 | 내부 통신 포트 | 17581 | 17591 |
@@ -30,4 +31,4 @@
 - TailRemote 앱은 LAN 자동 검색으로 TunnelDesk를 찾지 못한다. 주소나 QR로 접속한다.
 - 가상 디스플레이 드라이버와 화면 해상도는 PC에 하나뿐이라 두 앱이 함께 쓴다. 한쪽에서 가상 디스플레이를 지우면 다른 쪽 화면도 사라지고, 두 앱에서 동시에 해상도를 바꾸면 원래 값으로 돌아오지 않을 수 있다.
 - 직접 연결 포트를 상대 앱의 내부 포트(17581, 17591)로 정하면 상대 앱이 시작하지 못한다.
-- macOS에는 아직 적용하지 않았다.
+- macOS는 코드와 빌드 스크립트만 작성했고 Mac에서 빌드하지 않았다.

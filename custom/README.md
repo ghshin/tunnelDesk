@@ -59,6 +59,17 @@ pwsh custom/scripts/build-windows.ps1 -Tests
 - 설치 프로그램은 아직 만들지 않는다. 함께 생기는 `TunnelDesk.Setup.exe`는 내용이 빈 껍데기이므로 쓰지 않는다.
 - `windows/build.ps1`을 직접 실행하면 원본 이름과 설정을 쓰는 앱이 만들어지므로 비교할 때만 쓴다.
 
+## macOS 빌드
+
+macOS 13 이상의 Apple Silicon Mac에 Xcode Command Line Tools(Swift 5.10 이상)와 Node.js가 필요하다.
+
+```bash
+custom/scripts/build-macos.sh --tests
+open ~/Applications/TunnelDesk.app
+```
+
+`~/Applications/TunnelDesk.app`과 `tunneldesk` 명령이 설치된다. 화면 기록과 손쉬운 사용 권한은 원본과 별도로 허용해야 한다. 개발자 인증서 없이 빌드하면 다시 빌드할 때마다 권한을 새로 허용해야 할 수 있다.
+
 ## GitHub Actions
 
 원본의 `build-windows.yml`은 이름을 바꾸지 않은 소스를 빌드하므로 `test_tunneldesk`가 실패하고, `release.yml`은 원본 TailRemote를 덮어쓰는 설치 파일을 만든다. 4단계에서 내 워크플로를 만들 때까지 저장소의 Actions를 꺼 둔다. 다시 켤 때도 원본의 `Build Windows`와 `Release`는 끈 채로 둔다.

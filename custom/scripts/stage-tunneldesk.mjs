@@ -5,18 +5,19 @@
 // 종료 코드: 0 성공, 1 실행 파일에 원본 이름이 남음, 2 실행할 수 없음
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const STAGED_PATHS = [
-  'windows', 'web', 'shared', 'tailrtc', 'scripts', 'tests/windows', 'tests/custom',
+  'windows', 'macos', 'web', 'shared', 'tailrtc', 'scripts', 'tests/windows', 'tests/custom',
   'custom/version.json', 'LICENSE', 'THIRD_PARTY_LICENSES.md', 'CHANGELOG.md',
 ];
-const RENAMED_ROOTS = ['windows/', 'web/', 'tests/windows/'];
-const DIRECT_PORT_ROOTS = ['windows/host/', 'windows/panel/', 'web/'];
+const RENAMED_ROOTS = ['windows/', 'macos/', 'web/', 'tests/windows/'];
+const DIRECT_PORT_ROOTS = ['windows/host/', 'windows/panel/', 'macos/Sources/', 'web/'];
 const TEXT_EXTENSIONS = new Set([
   '.c', '.cpp', '.h', '.in', '.rc', '.manifest', '.txt', '.ps1', '.py', '.js', '.html', '.css', '.json', '.webmanifest',
+  '.swift', '.sh', '.plist', '.m',
 ]);
 const MANIFEST_NAME = '.tunneldesk-stage.json';
 
@@ -28,18 +29,23 @@ const KEPT_NAMES = [
   String.raw`"service", "tailremote"`,
   String.raw`"service"\) == "tailremote"`,
   String.raw`\['service'\], *'tailremote'`,
+  '"service": "tailremote"',
+  String.raw`\["service"\] as\? String == "tailremote"`,
 ];
-const NAME_PATTERN = new RegExp(`${KEPT_NAMES.join('|')}|TAILREMOTE_PANEL_PORT|TailRemote|tailremote`, 'g');
+const NAME_PATTERN = new RegExp(`${KEPT_NAMES.join('|')}|com\\.reddawn\\.tailremote|TAILREMOTE_PANEL_PORT|TailRemote|tailremote`, 'g');
+// 원작자의 도메인 대신 내 GitHub 계정으로 macOS 앱을 구분한다.
 const NEW_NAMES = {
+  'com.reddawn.tailremote': 'io.github.ghshin.tunneldesk',
   TailRemote: 'TunnelDesk', tailremote: 'tunneldesk', TAILREMOTE_PANEL_PORT: 'TUNNELDESK_PANEL_PORT',
 };
 const LOCAL_PORTS = { 17581: '17591', 17582: '17592' };
 
 const rename = (text) => text.replace(NAME_PATTERN, (match) => NEW_NAMES[match] ?? match);
 const startsWithAny = (path, roots) => roots.some((root) => path.startsWith(root));
-const isRenamed = (path) => startsWithAny(path, RENAMED_ROOTS) && !path.includes('/custom/');
+const isRenamed = (path) => startsWithAny(path, RENAMED_ROOTS) && !/\/custom\//i.test(path);
 
-export const isolatePath = (path) => (isRenamed(path) ? rename(path) : path);
+// 내 코드도 이름이 바뀐 폴더로 옮겨야 하므로 경로는 모두 바꾼다.
+export const isolatePath = (path) => (startsWithAny(path, RENAMED_ROOTS) ? rename(path) : path);
 
 export function isolate(text, path) {
   if (!isRenamed(path) || !TEXT_EXTENSIONS.has(extname(path))) return text;
@@ -73,16 +79,20 @@ export function findLeftovers(binary) {
 }
 
 // 원본의 코드 모양이 바뀌면 변환 규칙이 조용히 빗나가므로, 빌드 전에 멈춰 사람이 확인하게 한다.
-const EXPECTED_SERVICE_NAMES = { 'windows/host/HostRoutes.cpp': 1, 'windows/host/Peer.cpp': 2 };
+const EXPECTED_SERVICE_NAMES = {
+  'windows/host/HostRoutes.cpp': 1, 'windows/host/Peer.cpp': 2,
+  'macos/Sources/TunnelDesk/HostControllerRoutes.swift': 1,
+  'macos/Sources/TunnelDesk/PeerDiscovery.swift': 2,
+};
 export function findStageProblems(contents) {
   const problems = Object.entries(EXPECTED_SERVICE_NAMES).flatMap(([path, expected]) => {
     const found = (contents.get(path) ?? '').match(/"tailremote"/g)?.length ?? 0;
     return found === expected ? [] : [`${path}: 서비스 이름 "tailremote"가 ${expected}개여야 하는데 ${found}개입니다.`];
   });
   for (const [path, text] of contents) {
-    if (path.includes('/custom/') || !/^(windows|web|shared|tailrtc\/src)\//.test(path)) continue;
+    if (/\/custom\//i.test(path) || !/^(windows|macos|web|shared|tailrtc\/src)\//.test(path)) continue;
     if (/(?<!\d)1758\d(?!\d)/.test(text)) problems.push(`${path}: 원본의 내부 포트(1758x)가 남았습니다.`);
-    if (!path.startsWith('windows/tests/') && /(?<!\d)7444(?!\d)/.test(text)) problems.push(`${path}: 원본의 접속 포트(7444)가 남았습니다.`);
+    if (!/^(windows\/tests|macos\/Tests)\//.test(path) && /(?<!\d)7444(?!\d)/.test(text)) problems.push(`${path}: 원본의 접속 포트(7444)가 남았습니다.`);
   }
   return problems;
 }
@@ -106,9 +116,11 @@ function stage(repository, target) {
   }).split('\0').filter(Boolean);
   if (untracked.length) console.warn(`커밋하지 않은 새 파일도 빌드에 들어갑니다: ${untracked.join(', ')}`);
 
+  const executables = [];
   const contents = new Map(listed.map((path) => {
     const original = readFileSync(join(repository, path));
     const changed = isRenamed(path) && TEXT_EXTENSIONS.has(extname(path));
+    if (path.endsWith('.sh')) executables.push(isolatePath(path));
     return [isolatePath(path), changed ? Buffer.from(isolate(original.toString('utf8'), path)) : original];
   }));
   const version = i18nVersion((locale) => JSON.parse(contents.get(`web/i18n/${locale}.json`).toString('utf8')));
@@ -128,6 +140,7 @@ function stage(repository, target) {
   writeFileSync(manifestPath, JSON.stringify([...new Set([...previous, ...contents.keys()])]));
   for (const path of previous) if (!contents.has(path)) rmSync(join(target, path), { force: true });
   for (const [path, content] of contents) writeIfChanged(join(target, path), content);
+  for (const path of executables) chmodSync(join(target, path), 0o755);
   writeFileSync(manifestPath, JSON.stringify([...contents.keys()]));
   return contents.size;
 }

@@ -449,7 +449,7 @@ final class HubViewController: NSViewController {
             }
         case .idle, .checking:
             let btn = makeFooterHoverControl(hoverTint: .labelColor, hoverAlpha: 0.06)
-            let versionLabel = HubTheme.makeLabel("v\(state.appVersion)", size: 12, weight: .medium, monospaced: true, color: .secondaryLabelColor)
+            let versionLabel = HubTheme.makeLabel("TunnelDesk \(CustomRules.version)" /* CUSTOM(APP-001) */, size: 12, weight: .medium, monospaced: true, color: .secondaryLabelColor)
             versionLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
             let stack = HubTheme.makeStack([versionLabel], orientation: .horizontal, alignment: .centerY, spacing: 5)
             if case .checking = state.updaterState {
@@ -462,8 +462,8 @@ final class HubViewController: NSViewController {
             btn.addSubview(stack)
             stack.pinEdges(to: btn, horizontal: 6, vertical: 2)
             btn.hoverLabel = versionLabel
-            btn.toolTip = lang.t("menu.checkUpdates")
-            btn.customAccessibilityLabel = "v\(state.appVersion), \(lang.t("menu.checkUpdates"))"
+            btn.toolTip = CustomRules.versionSummary(upstream: state.appVersion) // CUSTOM(APP-001)
+            btn.customAccessibilityLabel = btn.toolTip
             btn.onClick = { updater.checkForUpdates(manual: true) }
             next = btn
         }

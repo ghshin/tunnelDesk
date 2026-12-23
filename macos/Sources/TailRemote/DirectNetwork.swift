@@ -168,7 +168,7 @@ enum DirectNetwork {
                 }
             }
         }
-        return active.first?.address
+        return CustomRules.lanFirstAddress(active) // CUSTOM(WG-002)
     }
 
     private static func enumerateInterfaces(
@@ -290,7 +290,8 @@ enum DirectNetwork {
         return interfaceName
     }
 
-    private static func sortRank(_ item: DirectNetworkInterface) -> Int {
+    static func sortRank(_ item: DirectNetworkInterface) -> Int {
+        if CustomRules.isPreferredVPN(item) { return CustomRules.preferredVPNRank } // CUSTOM(WG-002)
         if item.label.hasPrefix("LAN") && item.name.hasPrefix("en") { return 0 }
         if item.label.hasPrefix("LAN") { return 1 }
         if item.label.hasPrefix("VPN") { return 2 }
@@ -413,7 +414,7 @@ enum SettingsStore {
 
     static func loadDirectNetwork(
         from url: URL = defaultURL,
-        tailscaleInstalled: () -> Bool = { TSAccess.isInstalled() }
+        tailscaleInstalled: () -> Bool = { false } // CUSTOM(WG-003)
     ) -> DirectNetworkConfig {
         let root = readDictionary(from: url)
         if let sub = root["directNetwork"] as? [String: Any] {
@@ -496,7 +497,8 @@ enum SettingsStore {
         repairPrivatePermissions(for: url)
         guard let data = try? Data(contentsOf: url),
               let dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            return [:]
+            // CUSTOM(WG-003)
+            return CustomRules.settingsFallback(fileExists: FileManager.default.fileExists(atPath: url.path))
         }
         return dict
     }

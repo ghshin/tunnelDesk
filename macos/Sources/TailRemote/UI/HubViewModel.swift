@@ -176,7 +176,8 @@ final class HubViewModel {
     var directCopied = false {
         didSet { if directCopied != oldValue { notifyChange() } }
     }
-    var shareTab: ShareTab = (UserDefaults.standard.string(forKey: "ShareTab") == "direct" ? .direct : .tailscale) {
+    // CUSTOM(WG-003)
+    var shareTab: ShareTab = (CustomRules.opensDirectTab(savedTab: UserDefaults.standard.string(forKey: "ShareTab")) ? .direct : .tailscale) {
         didSet {
             #if !TAILREMOTE_RELEASE_APP || TAILREMOTE_UI_TEST
             if !UITestHarness.isEnabled(CommandLine.arguments) {
