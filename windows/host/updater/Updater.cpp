@@ -2,6 +2,7 @@
 #include "UpdaterInternal.h"
 #include "HttpClient.h"
 #include "WinFs.h"
+#include "custom/TunnelDesk.h" // CUSTOM(APP-002)
 #include <windows.h>
 #include "Json.h"
 #include <algorithm>
@@ -155,6 +156,12 @@ CheckResult checkForUpdates(const std::string& resolvedLang, bool manual,
                             const std::wstring& manifestUrlOverride) {
     CheckResult res;
     res.currentVersion = currentVersion();
+
+    // CUSTOM(APP-002): an upstream release would overwrite TunnelDesk.
+    if (manifestUrlOverride.empty()) {
+        res.error = custom::kUpdatesDisabled;
+        return res;
+    }
 
     std::string body, err;
     const std::wstring url = manifestUrlOverride.empty() ? std::wstring(kManifestUrl) : manifestUrlOverride;

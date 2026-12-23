@@ -34,9 +34,36 @@
 ## 커밋 전 검사
 
 ```bash
-node --test custom/scripts/check-touchpoints.test.mjs
+node --test custom/scripts/*.test.mjs
 node custom/scripts/check-touchpoints.mjs
+node --test tests/*.test.mjs tests/custom/*.test.mjs
+python scripts/minify-web.py --check
 ```
+
+## Windows 빌드
+
+```powershell
+pwsh custom/scripts/build-windows.ps1 -Tests
+```
+
+`dist\tunneldesk\output\build-x64\Release\TunnelDesk.exe`가 생긴다. 빌드할 때 소스 복사본에서 이름과 포트를 바꾸므로 원본 TailRemote와 함께 실행할 수 있다([결정 0003](decisions/0003-side-by-side-with-tailremote.md)). 저장소의 소스에는 `TailRemote`라는 이름이 그대로 있는 것이 정상이다. 원본에서 가져온 코드에 `TunnelDesk`로 직접 고쳐 쓰지 않는다.
+
+- 빌드하기 전에 이 폴더에서 실행한 TunnelDesk를 종료한다. 실행 중이면 파일을 바꾸지 못한다.
+- `-Tests`는 단위 테스트까지 실행한다. `test_tunneldesk`는 이름을 바꾼 복사본에서만 통과한다. HTTP 테스트는 따로 실행한다.
+
+  ```bash
+  HOST='C:\절대\경로\dist\tunneldesk\output\build-x64\Release\tunneldesk-http-test.exe'
+  python dist/tunneldesk/source/tests/windows/test_http_contract.py --host "$HOST"
+  python dist/tunneldesk/source/tests/custom/test_i18n_http.py --host "$HOST"
+  ```
+- 설치 프로그램은 아직 만들지 않는다. 함께 생기는 `TunnelDesk.Setup.exe`는 내용이 빈 껍데기이므로 쓰지 않는다.
+- `windows/build.ps1`을 직접 실행하면 원본 이름과 설정을 쓰는 앱이 만들어지므로 비교할 때만 쓴다.
+
+## GitHub Actions
+
+원본의 `build-windows.yml`은 이름을 바꾸지 않은 소스를 빌드하므로 `test_tunneldesk`가 실패하고, `release.yml`은 원본 TailRemote를 덮어쓰는 설치 파일을 만든다. 4단계에서 내 워크플로를 만들 때까지 저장소의 Actions를 꺼 둔다. 다시 켤 때도 원본의 `Build Windows`와 `Release`는 끈 채로 둔다.
+
+## 검사 범위
 
 검사는 파일 단위다. 이미 기록된 파일에 다른 수정을 더하면 잡지 못하므로 수정마다 표시를 직접 남긴다.
 

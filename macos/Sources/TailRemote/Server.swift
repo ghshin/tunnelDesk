@@ -446,6 +446,10 @@ actor HostHTTPServer {
         }
         // The bundle ships flat, read-only web assets.
         let file = String(path.dropFirst())
+        // CUSTOM(APP-003): viewer translations are the only nested assets.
+        if file.hasPrefix("i18n/"), file.hasSuffix(".json"), !file.dropFirst("i18n/".count).contains("/") {
+            return (file, "application/json")
+        }
         guard !file.contains("/") else { return nil }
         switch (file as NSString).pathExtension {
         case "js": return (file, "text/javascript")

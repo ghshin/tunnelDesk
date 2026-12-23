@@ -9,9 +9,9 @@ TunnelDesk は [TailRemote](https://github.com/LewisOrton/tailremote) をもと�
 
 ## 現在の状態
 
-**開発中です。** 現在のアプリのコードは TailRemote v2.4.0 と同じで、以下の変更はまだ含まれていません。配布ファイルもありません。すぐに使えるプログラムが必要な場合は、[オリジナルの TailRemote](https://github.com/LewisOrton/tailremote) をご利用ください。
+**開発中です。** TailRemote v2.4.0 をもとにした Windows 版のコードには以下の変更が含まれていますが、macOS にはまだ適用していません。配布ファイルはありません。すぐに使えるプログラムが必要な場合は、[オリジナルの TailRemote](https://github.com/LewisOrton/tailremote) をご利用ください。
 
-最初のバージョン（0.1.0）で変更する予定の内容：
+最初のバージョン（0.1.0）の変更点：
 
 - トンネル名に関係なく WireGuard アダプターを認識する
 - WireGuard のアドレスを優先して選択する
@@ -19,6 +19,7 @@ TunnelDesk は [TailRemote](https://github.com/LewisOrton/tailremote) をもと�
 - ブラウザー画面の翻訳ファイルを、原作者のサーバーではなく自分のホストから配信する
 - TunnelDesk のバージョンと、もとになった TailRemote のバージョンを両方表示する
 - オリジナルの自動更新を無効にする
+- オリジナルの TailRemote とは別にインストールし、同時に実行できる
 
 ## ドキュメント
 

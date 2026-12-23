@@ -9,9 +9,9 @@
 
 ## 현재 상태
 
-**개발 중입니다.** 지금 앱 코드는 TailRemote v2.4.0과 같고, 아래 기능은 아직 들어 있지 않습니다. 배포 파일도 없습니다. 바로 쓸 프로그램이 필요하면 [원본 TailRemote](https://github.com/LewisOrton/tailremote)를 이용하세요.
+**개발 중입니다.** TailRemote v2.4.0을 바탕으로 한 Windows용 코드에는 아래 변경이 들어 있고, macOS에는 아직 적용하지 않았습니다. 배포 파일은 없습니다. 바로 쓸 프로그램이 필요하면 [원본 TailRemote](https://github.com/LewisOrton/tailremote)를 이용하세요.
 
-첫 버전(0.1.0)에서 바꿀 것:
+첫 버전(0.1.0)에서 바뀌는 것:
 
 - 터널 이름과 상관없이 WireGuard 어댑터 인식
 - WireGuard 주소를 먼저 선택
@@ -19,6 +19,7 @@
 - 접속 화면의 번역 파일을 원작자 서버 대신 내 호스트에서 제공
 - TunnelDesk 버전과 기반이 된 TailRemote 버전을 함께 표시
 - 원본 자동 업데이트 끔
+- 원본 TailRemote와 따로 설치하고 동시에 실행
 
 ## 문서
 

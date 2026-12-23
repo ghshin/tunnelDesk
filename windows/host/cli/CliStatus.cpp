@@ -1,6 +1,7 @@
 #include "CliInternal.h"
 #include "DirectNetwork.h"
 #include "Tailnet.h"
+#include "custom/TunnelDesk.h" // CUSTOM(APP-001)
 #include "media/VirtualDisplayPolicy.h"
 #include <windows.h>
 #include <algorithm>
@@ -115,6 +116,7 @@ int emitStatus(const JsonDoc& statusDoc, bool includePeers) {
     }
 
     std::fprintf(stdout, "Device:   %s\n", status.str("name", "This PC").c_str());
+    std::fprintf(stdout, "Product:  TunnelDesk %s\n", custom::kVersion); // CUSTOM(APP-001)
     if (!version.empty()) {
         if (!availableVersion.empty() && availableVersion != version) {
             std::fprintf(stdout, "Version:  %s (%s available; run `tailremote update`)\n",

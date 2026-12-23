@@ -20,6 +20,7 @@
 
 - [ ] `node custom/scripts/check-touchpoints.mjs`
 - [ ] Windows 빌드와 테스트
+- [ ] 원본에 새로 생긴 포트, GUID, 공유 자원이 두 앱에서 겹치지 않는지 확인([결정 0003](../decisions/0003-side-by-side-with-tailremote.md))
 - [ ] macOS 빌드와 테스트
 - [ ] Windows 호스트: WireGuard 접속, 화면, 키 입력
 - [ ] macOS 호스트: WireGuard 접속, 화면, 키 입력

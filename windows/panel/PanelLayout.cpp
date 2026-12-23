@@ -1,4 +1,5 @@
 #include "PanelState.h"
+#include "custom/TunnelDesk.h" // CUSTOM(WG-003)
 
 namespace panel_ui {
 
@@ -65,10 +66,9 @@ ShareTab loadShareTab() {
     wchar_t buf[32]{};
     DWORD sz = sizeof buf;
     if (RegGetValueW(HKEY_CURRENT_USER, L"Software\\TailRemote", L"ShareTab", RRF_RT_REG_SZ, nullptr, buf, &sz) ==
-            ERROR_SUCCESS &&
-        _wcsicmp(buf, L"direct") == 0)
-        return ShareTab::Direct;
-    return ShareTab::Tailscale;
+            ERROR_SUCCESS)
+        return tv::custom::opensDirectTab(buf) ? ShareTab::Direct : ShareTab::Tailscale; // CUSTOM(WG-003)
+    return tv::custom::opensDirectTab(nullptr) ? ShareTab::Direct : ShareTab::Tailscale;
 }
 
 void saveShareTab(ShareTab tab) {
@@ -438,7 +438,7 @@ void render(bool forceLayout) {
     }
 
     if (!model.directAddresses.empty()) {
-        directAddrIndex = std::clamp(directAddrIndex, 0, int(model.directAddresses.size()) - 1);
+        directAddrIndex = tv::custom::chosenAddressIndex(model.directAddresses); // CUSTOM(WG-002)
         set(DirAddrCombo, model.directAddresses[directAddrIndex].label);
     } else {
         set(DirAddrCombo, L"");
@@ -519,7 +519,7 @@ void render(bool forceLayout) {
         needLayout = true;
     }
 
-    set(FooterVersion, L"v" + tv::i18n::toWide(tv::updater::currentVersion()));
+    set(FooterVersion, L"TunnelDesk " + tv::i18n::toWide(tv::custom::kVersion)); // CUSTOM(APP-001)
     const bool nextFooterIcon = dialogs.updateApplyBusy || model.updateState != "idle";
     if (!c.initialized || nextFooterIcon != c.footerIcon) {
         c.footerIcon = nextFooterIcon;
@@ -552,7 +552,7 @@ void render(bool forceLayout) {
     } else if (model.updateState == "installing") {
         footerTip = T(tv::i18n::Key::UpdateInstalling);
     } else {
-        footerTip = T(tv::i18n::Key::UpdateCheckMenu);
+        footerTip = tv::i18n::toWide(tv::custom::versionSummary(tv::updater::currentVersion())); // CUSTOM(APP-001)
     }
     if (!c.initialized || footerTip != c.footerTooltip) {
         c.footerTooltip = footerTip;

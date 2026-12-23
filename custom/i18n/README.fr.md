@@ -9,9 +9,9 @@ TunnelDesk est un projet de bureau à distance basé sur [TailRemote](https://gi
 
 ## État actuel
 
-**En cours de développement.** Le code de l'application est pour l'instant identique à TailRemote v2.4.0. Les changements ci-dessous ne sont pas encore intégrés et aucun téléchargement n'est proposé. Si vous avez besoin d'un programme utilisable dès maintenant, utilisez le [TailRemote d'origine](https://github.com/LewisOrton/tailremote).
+**En cours de développement.** Le code Windows, basé sur TailRemote v2.4.0, intègre les changements ci-dessous. Ils ne sont pas encore appliqués à macOS et aucun téléchargement n'est proposé. Si vous avez besoin d'un programme utilisable dès maintenant, utilisez le [TailRemote d'origine](https://github.com/LewisOrton/tailremote).
 
-Prévu pour la première version (0.1.0) :
+Changements de la première version (0.1.0) :
 
 - Reconnaître les adaptateurs WireGuard quel que soit le nom du tunnel
 - Sélectionner en priorité l'adresse WireGuard
@@ -19,6 +19,7 @@ Prévu pour la première version (0.1.0) :
 - Fournir les traductions de l'interface web depuis votre propre hôte plutôt que depuis le serveur de l'auteur d'origine
 - Afficher la version de TunnelDesk et celle de TailRemote sur laquelle elle est basée
 - Désactiver la mise à jour automatique d'origine
+- S'installer séparément du TailRemote d'origine et fonctionner en même temps
 
 ## Documentation
 

@@ -290,3 +290,6 @@ if(TAILREMOTE_BUILD_TESTS)
     endforeach()
   endif()
 endif()
+
+# CUSTOM(APP-001)
+include(host/custom/custom.cmake)
