@@ -1,4 +1,5 @@
 #include "PanelState.h"
+#include "custom/TunnelDesk.h" // CUSTOM(APP-002)
 #include <cwchar>
 #include <thread>
 
@@ -445,6 +446,12 @@ void openVddDialog() {
 // --- Software Update ---
 
 void startUpdateCheck(bool manual) {
+    // CUSTOM(APP-002): show versions instead of checking the upstream update server.
+    if (manual) {
+        const auto summary = tv::i18n::toWide(tv::custom::versionSummary(tv::updater::currentVersion()));
+        MessageBoxW(mainWindow, summary.c_str(), T(tv::i18n::Key::AppTitle).c_str(), MB_ICONINFORMATION);
+        return;
+    }
     if (dialogs.updateCheckBusy || dialogs.updateApplyBusy ||
         model.updateState == "downloading" || model.updateState == "verifying" || model.updateState == "installing")
         return;

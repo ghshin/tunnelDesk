@@ -8,6 +8,7 @@
 #include "SettingsStore.h"
 #include "VirtualDisplay.h"
 #include "WinFs.h"
+#include "custom/TunnelDesk.h" // CUSTOM(WG-002)
 #include <algorithm>
 #include <charconv>
 #include <cmath>
@@ -209,7 +210,7 @@ bool serve(bool test, std::atomic_bool& quitting, void* fixtureWindow, const cha
         }
         if (directOn && directServer && boundDirectPort > 0) {
             auto ifaces = listDirectInterfaces();
-            std::string hostIP = ifaces.empty() ? std::string{} : ifaces.front().address;
+            std::string hostIP = custom::mdnsAddress(ifaces); // CUSTOM(WG-002)
             directMdns.start(deviceName(), hostIP, boundDirectPort, "http");
             return;
         }

@@ -962,6 +962,7 @@ std::string resolveLanguage(std::string_view pref) {
 }
 
 std::wstring tr(std::string_view lang, Key key) {
+    if (key == Key::AppTitle) return L"TunnelDesk"; // CUSTOM(APP-001)
     std::string resolved = (lang == "system" || lang.empty()) ? detectSystemLanguage() : std::string(lang);
     int idx = langIndex(resolved);
     size_t k = static_cast<size_t>(key);

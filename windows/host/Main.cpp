@@ -379,7 +379,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
     }
     icon.hWnd = window; icon.uID = 1; icon.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     icon.uCallbackMessage = tray; icon.hIcon = LoadIconW(instance, MAKEINTRESOURCEW(101));
-    wcscpy_s(icon.szTip,L"TailRemote");
+    wcscpy_s(icon.szTip,L"TunnelDesk"); // CUSTOM(APP-001)
     Shell_NotifyIconW(NIM_ADD, &icon);
     stopEvent = CreateEventW(nullptr, TRUE, FALSE, nullptr);
     int result = 0;

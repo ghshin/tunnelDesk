@@ -3,6 +3,7 @@
 #include "SettingsStore.h"
 #include "SmallContainers.h"
 #include "Tailnet.h"
+#include "custom/TunnelDesk.h" // CUSTOM(WG-001)
 #include <winsock2.h>
 #include <ws2tcpip.h>
 #include <iphlpapi.h>
@@ -169,7 +170,7 @@ DirectConfig parseDirectConfig(JsonVal root, bool tailscaleInstalled) {
 
 DirectConfig loadDirectConfig() {
     auto doc = settings::read();
-    return parseDirectConfig(doc.root(), isTailscaleInstalled());
+    return custom::parseDirectConfig(doc.root()); // CUSTOM(WG-003)
 }
 
 bool saveDirectConfig(const DirectConfig& cfg, std::string* err) {
@@ -238,14 +239,16 @@ DirectInterfaceLists enumerateDirectInterfaces(bool collectLinkLocal) {
             if (linkLocal && !collectLinkLocal) continue;
             if (!insertUnique(seen, ip)) continue;
 
-            std::string kind = classifyInterface(ip, friendly, adapter->IfType);
+            const bool wireGuard = custom::isWireGuardAdapter(adapter->Description); // CUSTOM(WG-001)
+            std::string kind = wireGuard ? "VPN" : classifyInterface(ip, friendly, adapter->IfType);
             DirectInterface entry{friendly.empty() ? ip : friendly, ip, kind + " \xC2\xB7 " + ip};
             if (linkLocal) {
                 const bool physical = isHardware &&
                     (adapter->IfType == IF_TYPE_ETHERNET_CSMACD || adapter->IfType == IF_TYPE_IEEE80211);
                 linkLocalItems.push_back({std::move(entry), physical ? 0 : 1});
             } else {
-                int rank = directInterfaceRank(entry, adapter->IfType, isHardware, hasGateway);
+                int rank = wireGuard ? custom::kWireGuardRank // CUSTOM(WG-002)
+                                     : directInterfaceRank(entry, adapter->IfType, isHardware, hasGateway);
                 items.push_back({std::move(entry), rank});
             }
         }
