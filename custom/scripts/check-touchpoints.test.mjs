@@ -19,7 +19,7 @@ const change = (overrides = {}) => ({
 test('내 전용 경로와 원본 경로를 구분한다', () => {
   for (const path of [
     'custom/README.md', 'windows/host/custom/A.cpp', 'web/custom/index.js',
-    'macos/Sources/TailRemote/Custom/A.swift', '.github/workflows/custom-check.yml',
+    'macos/Sources/TailRemote/Custom/A.swift', '.github/workflows/custom-check.yml', '.github/README.md',
     'windows/tests/custom/a.cpp', 'macos/Tests/HostHTTPServerTests/Custom/A.swift', 'tests/custom/a.test.mjs',
   ]) assert.equal(isCustomPath(path), true, path);
   for (const path of ['web/app.js', 'web/customize.js', '.github/workflows/release.yml']) {

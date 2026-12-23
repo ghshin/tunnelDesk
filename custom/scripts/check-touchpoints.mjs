@@ -17,6 +17,7 @@ const CUSTOM_PREFIXES = [
   'macos/Tests/HostHTTPServerTests/Custom/',
   'tests/custom/',
   '.github/workflows/custom-',
+  '.github/README.md',
 ];
 const STATUS_PLANNED = '계획';
 const STATUS_APPLIED = '적용';

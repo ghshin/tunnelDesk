@@ -25,6 +25,7 @@
    - `macos/Sources/TailRemote/Custom/`
    - `web/custom/`
    - `.github/workflows/custom-*.yml`
+   - `.github/README.md`: GitHub 첫 화면. 루트 `README.md`는 원본 것이므로 고치지 않는다
    - 테스트: `windows/tests/custom/`, `macos/Tests/HostHTTPServerTests/Custom/`, `tests/custom/`
 2. 원본 파일을 고치면 그 자리에 `CUSTOM(WG-001)`처럼 표시하고 [core-touchpoints.md](core-touchpoints.md)에 기록한다.
 3. 원본 파일을 지우거나 이름을 바꾸지 않는다. 쓰지 않는 `linux/`도 그대로 둔다.
