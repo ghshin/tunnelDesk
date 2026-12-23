@@ -11,8 +11,8 @@
 
 | 아이디어 | 출처 | 판단 | 이유 |
 |---|---|---|---|
-| 시스템 단축키를 가로채 호스트로 전달 | cokactail-viewer | 채택 (2차) | 브라우저와 HTTP로는 해결되지 않는다 |
-| 앱이 클립보드를 직접 연결 | cokactail-viewer | 채택 (2차) | HTTP에서 막히는 브라우저 API를 대신한다 |
+| 시스템 단축키를 가로채 호스트로 전달 | cokactail-viewer | 채택 ([tunnelDesk-viewer](https://github.com/ghshin/tunnelDesk-viewer)) | 브라우저와 HTTP로는 해결되지 않는다 |
+| 앱이 클립보드를 직접 연결 | cokactail-viewer | 채택 ([tunnelDesk-viewer](https://github.com/ghshin/tunnelDesk-viewer)) | HTTP에서 막히는 브라우저 API를 대신한다 |
 | 원본 자동 업데이트 제거 | cokactail | 채택 (APP-002) | 내 버전을 덮어쓰는 것을 막는다 |
 | 접속 기록 | cokactail | 보류 | 유용하지만 첫 버전 범위가 아니다 |
 | 원격 비밀번호 필수 | cokactail | 보류 | 서버와 웹 여러 곳을 고쳐야 해 병합 부담이 크다 |

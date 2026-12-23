@@ -9,7 +9,7 @@ TunnelDesk 是基于 [TailRemote](https://github.com/LewisOrton/tailremote) 的�
 
 ## 当前状态
 
-**开发中。** 基于 TailRemote v2.4.0 的 Windows 代码已包含下列改动，macOS 代码已编写，目前仅确认可以构建，尚未验证运行。目前没有可下载的安装包。如需立即使用，请选择[原版 TailRemote](https://github.com/LewisOrton/tailremote)。
+**开发中。** 基于 TailRemote v2.4.0 的 Windows 和 macOS 代码已包含下列改动。目前没有可下载的安装包。如需立即使用，请选择[原版 TailRemote](https://github.com/LewisOrton/tailremote)。
 
 首个版本（0.1.0）的改动：
 

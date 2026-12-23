@@ -9,7 +9,7 @@
 
 ## Status
 
-**In development.** The Windows code, based on TailRemote v2.4.0, includes the changes below. The macOS code is written but has only been built, not run, so far, and there are no downloads. If you need a working program today, use the [original TailRemote](https://github.com/LewisOrton/tailremote).
+**In development.** The Windows and macOS code, based on TailRemote v2.4.0, includes the changes below. There are no downloads yet. If you need a working program today, use the [original TailRemote](https://github.com/LewisOrton/tailremote).
 
 Changes in the first version (0.1.0):
 
