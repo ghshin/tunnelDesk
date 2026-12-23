@@ -1,0 +1,34 @@
+# TunnelDesk
+
+[한국어](../../.github/README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Deutsch](README.de.md) · **Français** · [Español](README.es.md) · [Português](README.pt.md)
+
+TunnelDesk est un projet de bureau à distance basé sur [TailRemote](https://github.com/LewisOrton/tailremote), conçu pour utiliser **par défaut votre réseau privé WireGuard**. Il vise les hôtes Windows et macOS.
+
+> [!IMPORTANT]
+> Ce projet n'est pas une version officielle de TailRemote et n'est affilié ni à son auteur ni au projet WireGuard.
+
+## État actuel
+
+**En cours de développement.** Le code de l'application est pour l'instant identique à TailRemote v2.4.0. Les changements ci-dessous ne sont pas encore intégrés et aucun téléchargement n'est proposé. Si vous avez besoin d'un programme utilisable dès maintenant, utilisez le [TailRemote d'origine](https://github.com/LewisOrton/tailremote).
+
+Prévu pour la première version (0.1.0) :
+
+- Reconnaître les adaptateurs WireGuard quel que soit le nom du tunnel
+- Sélectionner en priorité l'adresse WireGuard
+- Utiliser Direct Network (LAN / VPN) par défaut, même si Tailscale est installé
+- Fournir les traductions de l'interface web depuis votre propre hôte plutôt que depuis le serveur de l'auteur d'origine
+- Afficher la version de TunnelDesk et celle de TailRemote sur laquelle elle est basée
+- Désactiver la mise à jour automatique d'origine
+
+## Documentation
+
+Le README coréen fait référence. Les trois premiers documents ci-dessous n'existent qu'en coréen.
+
+- [Règles de modification et procédure de fusion avec l'amont](../README.md)
+- [Registre des modifications des fichiers d'origine](../core-touchpoints.md)
+- [Décisions de conception](../decisions/)
+- [README d'origine de TailRemote](../../docs/i18n/README.fr.md)
+
+## Licence
+
+[AGPL-3.0](../../LICENSE), comme l'original. Les droits d'auteur de TailRemote appartiennent à Lewis Orton et à ses contributeurs. TunnelDesk est modifié depuis le 2026-12-23. Pour les composants tiers inclus, consultez [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md).

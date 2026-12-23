@@ -1,0 +1,34 @@
+# TunnelDesk
+
+[한국어](../../.github/README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português](README.pt.md)
+
+TunnelDesk 是以 [TailRemote](https://github.com/LewisOrton/tailremote) 為基礎的遠端桌面專案，目標是**預設透過 WireGuard 內部網路連線**，支援 Windows 與 macOS 主機。
+
+> [!IMPORTANT]
+> 本專案不是 TailRemote 的官方版本，與原作者及 WireGuard 專案均無關聯。
+
+## 目前狀態
+
+**開發中。** 目前應用程式碼與 TailRemote v2.4.0 相同，下列變更尚未實作，也沒有可下載的安裝檔。如需立即使用，請選擇[原版 TailRemote](https://github.com/LewisOrton/tailremote)。
+
+第一個版本（0.1.0）的計畫：
+
+- 無論通道名稱為何，都能辨識 WireGuard 介面卡
+- 優先選擇 WireGuard 位址
+- 即使已安裝 Tailscale，也預設使用 Direct Network（LAN / VPN）
+- 瀏覽器介面的翻譯檔由自己的主機提供，不再從原作者的伺服器下載
+- 同時顯示 TunnelDesk 版本及其所依據的 TailRemote 版本
+- 關閉原版的自動更新
+
+## 文件
+
+以韓文 README 為準。下列前三份文件僅提供韓文版。
+
+- [修改規則與上游合併流程](../README.md)
+- [上游檔案修改紀錄](../core-touchpoints.md)
+- [設計決策](../decisions/)
+- [原版 TailRemote README](../../docs/i18n/README.zh-TW.md)
+
+## 授權條款
+
+與原版相同，採用 [AGPL-3.0](../../LICENSE)。TailRemote 的著作權屬於 Lewis Orton 及其貢獻者。TunnelDesk 自 2026-12-23 起進行修改。所含第三方元件請參閱 [THIRD_PARTY_LICENSES.md](../../THIRD_PARTY_LICENSES.md)。

@@ -1,5 +1,7 @@
 # TunnelDesk
 
+**한국어** · [English](../custom/i18n/README.en.md) · [简体中文](../custom/i18n/README.zh-CN.md) · [繁體中文](../custom/i18n/README.zh-TW.md) · [日本語](../custom/i18n/README.ja.md) · [Deutsch](../custom/i18n/README.de.md) · [Français](../custom/i18n/README.fr.md) · [Español](../custom/i18n/README.es.md) · [Português](../custom/i18n/README.pt.md)
+
 [TailRemote](https://github.com/LewisOrton/tailremote)를 바탕으로 **WireGuard 내부망 접속을 기본**으로 바꾸는 원격 데스크톱 프로젝트입니다. Windows와 macOS 호스트를 대상으로 합니다.
 
 > [!IMPORTANT]
@@ -12,8 +14,9 @@
 첫 버전(0.1.0)에서 바꿀 것:
 
 - 터널 이름과 상관없이 WireGuard 어댑터 인식
-- WireGuard 주소를 접속 주소 맨 앞에 표시
+- WireGuard 주소를 먼저 선택
 - Tailscale이 설치돼 있어도 Direct Network(LAN / VPN)를 기본으로 사용
+- 접속 화면의 번역 파일을 원작자 서버 대신 내 호스트에서 제공
 - TunnelDesk 버전과 기반이 된 TailRemote 버전을 함께 표시
 - 원본 자동 업데이트 끔
 
@@ -22,7 +25,7 @@
 - [수정 규칙과 원본 병합 절차](../custom/README.md)
 - [원본 수정 기록](../custom/core-touchpoints.md)
 - [설계 결정](../custom/decisions/)
-- [원본 TailRemote README](../README.md)
+- [원본 TailRemote README](../docs/i18n/README.ko.md)
 
 ## 라이선스
 
