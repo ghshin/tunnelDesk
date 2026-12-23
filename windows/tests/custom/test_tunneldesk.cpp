@@ -96,6 +96,12 @@ int testUpstreamUpdatesAreOff() {
 int testNameAndVersions() {
     CHECK(i18n::tr("ko", i18n::Key::AppTitle) == L"TunnelDesk");
     CHECK(i18n::tr("en", i18n::Key::AppTitle) == L"TunnelDesk");
+    CHECK(i18n::tr("ko", i18n::Key::TrayOpen) == L"TunnelDesk \uC5F4\uAE30");
+    for (const char* language : {"en", "zh-Hans", "zh-Hant", "ja", "ko", "de", "fr", "es", "pt"}) {
+        for (int key = 0; key < int(i18n::Key::Count); ++key) {
+            CHECK(i18n::tr(language, i18n::Key(key)).find(L"TailRemote") == std::wstring::npos);
+        }
+    }
     const std::string version = custom::kVersion;
     CHECK(!version.empty() && version.find_first_not_of("0123456789.") == std::string::npos);
     CHECK(custom::versionSummary("2.4.0") == "TunnelDesk " + version + " (TailRemote 2.4.0)");

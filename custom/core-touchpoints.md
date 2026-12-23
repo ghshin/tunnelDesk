@@ -43,7 +43,7 @@
 - 파일: `windows/CMakeLists.txt`, `windows/host/I18n.cpp`, `windows/host/Main.cpp`, `windows/host/cli/CliStatus.cpp`, `windows/installer/Installer.cpp`, `windows/panel/Panel.cpp`, `windows/panel/PanelLayout.cpp`
 - 이유: 내 버전과 기반이 된 TailRemote 버전을 함께 보여준다. 내부 식별자와 설정 경로는 바꾸지 않는다.
 - 확인: 화면과 상태 명령에 두 버전이 모두 나온다
-- 구현 참고: 앱 하단에 내 버전, 마우스를 올리거나 누르면 두 버전이 나온다. `windows/CMakeLists.txt`는 `windows/host/custom/custom.cmake`를 불러오기만 한다. 오류 문구와 웹 화면의 TailRemote 이름은 그대로다.
+- 구현 참고: 앱 하단에 내 버전, 마우스를 올리거나 누르면 두 버전이 나온다. `windows/CMakeLists.txt`는 `windows/host/custom/custom.cmake`를 불러오기만 한다. 앱 문구는 `tr()`에서 이름을 한꺼번에 바꾸므로 원본 번역을 고치지 않는다. 실행 파일 이름, 호스트가 만드는 영어 오류 문구, 웹 화면의 TailRemote 이름은 그대로다.
 - 남은 일: macOS
 - 제거 조건: 없음
 

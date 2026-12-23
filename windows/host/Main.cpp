@@ -184,7 +184,7 @@ HANDLE acquireTrayMutexWithHandoff(bool serviceMode, bool managedService, bool o
                 if (sr.status == tv::ServiceStartStatus::Failed && !sr.error.empty()) {
                     std::wstring text = tv::i18n::toWide(sr.error);
                     OutputDebugStringW(text.c_str());
-                    MessageBoxW(nullptr, text.c_str(), L"TailRemote", MB_ICONWARNING);
+                    MessageBoxW(nullptr, text.c_str(), L"TunnelDesk" /* CUSTOM(APP-001) */, MB_ICONWARNING);
                 }
                 if (sr.status == tv::ServiceStartStatus::AlreadyRunning ||
                     sr.status == tv::ServiceStartStatus::Started) {
@@ -235,7 +235,7 @@ LRESULT CALLBACK messages(HWND window, UINT msg, WPARAM w, LPARAM l) {
             startupWarningText.clear();
         }
         if (!quitting && !text.empty()) {
-            MessageBoxW(window, text.c_str(), L"TailRemote", MB_ICONWARNING);
+            MessageBoxW(window, text.c_str(), L"TunnelDesk" /* CUSTOM(APP-001) */, MB_ICONWARNING);
         }
         return 0;
     }
@@ -394,7 +394,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR args, int show) {
             if (!tv::serve(false, quitting, nullptr, nullptr, nullptr, &err)) {
                 std::wstring text = tv::i18n::toWide(err);
                 OutputDebugStringW(text.c_str());
-                MessageBoxW(nullptr, text.c_str(), L"TailRemote", MB_ICONERROR);
+                MessageBoxW(nullptr, text.c_str(), L"TunnelDesk" /* CUSTOM(APP-001) */, MB_ICONERROR);
                 result = 1;
             }
             PostMessageW(window,WM_CLOSE,0,0);
