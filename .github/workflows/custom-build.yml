@@ -1,15 +1,18 @@
 # TunnelDesk를 빌드하고 테스트한다. upstream_tag를 받으면 원본을 병합한 상태로 확인한다.
-# 원본 코드를 실행하므로 읽기 권한만 준다.
+# 원본 코드를 실행하므로 읽기 권한만 준다. 나중에 만드는 릴리스 워크플로는 이 저장소의 캐시를 쓰지 않는다.
 name: TunnelDesk Build
 
 on:
   push:
     branches: [main, 'feat/**', 'sync/**']
-    paths-ignore: ['**.md']
+    paths: ['**', '!**.md', 'custom/core-touchpoints.md']
   workflow_dispatch:
   workflow_call:
     inputs:
       upstream_tag:
+        type: string
+        required: true
+      upstream_commit:
         type: string
         required: true
 
@@ -22,6 +25,7 @@ concurrency:
 
 env:
   UPSTREAM_TAG: ${{ inputs.upstream_tag }}
+  UPSTREAM_COMMIT: ${{ inputs.upstream_commit }}
   PYTHONUTF8: '1'
 
 jobs:

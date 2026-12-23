@@ -81,15 +81,15 @@ open ~/Applications/TunnelDesk.app
 | `TunnelDesk Build` | `main`, `feat/**`, `sync/**`에 푸시할 때 | Windows와 macOS에서 빌드하고 테스트한다 |
 | `Upstream Sync` | 매일 오전 9시 17분(한국 시간), 직접 실행 | 원본의 새 릴리스를 병합해 보고 결과를 이슈로 남긴다 |
 
-`Upstream Sync`는 릴리스가 나온 지 3일이 지나면 시험한다. 릴리스 설명에 보안 수정이 있으면 기다리지 않는다. 한 버전은 한 번만 보고하며, 다시 시험하려면 태그를 입력해 직접 실행한다. 저장소에는 쓰지 않으므로 `main` 반영은 아래 병합 절차로 사람이 한다.
+`Upstream Sync`는 릴리스가 나온 지 3일이 지나면 시험한다. 릴리스 설명에 보안 수정이 있으면 기다리지 않고 이슈 제목에 `(보안)`을 붙인다. 한 버전은 한 번만 보고하며, 다시 시험하려면 태그를 입력해 직접 실행한다. 저장소에는 쓰지 않으므로 `main` 반영은 아래 병합 절차로 사람이 한다.
 
 처음 켤 때는 다음 순서를 지킨다. 원본의 워크플로를 먼저 꺼야 원본 이름으로 된 빌드가 실행되지 않는다.
 
 1. Settings → Actions → General에서 Actions를 허용하고, Workflow permissions는 읽기 전용으로 둔다.
 2. Actions 화면에서 원본의 `Build Windows (Unsigned)`, `CI Checks`, `Release`, `Auto-close External Pull Requests`를 각각 `Disable workflow`로 끈다.
-3. `Upstream Sync`를 직접 실행해 동작을 확인한다.
+3. `Upstream Sync`를 태그 `v2.4.0`으로 직접 실행한다. 이미 병합한 버전이라 바뀌는 것 없이 병합, 빌드, 이슈까지 전체 과정을 확인할 수 있다.
 
-원본에 새 워크플로가 생기면 병합한 뒤 바로 켜진다. 이슈에 목록이 나오면 푸시하기 전에 확인한다. 공개 저장소에 60일 동안 활동이 없으면 GitHub가 예약 실행을 멈춘다.
+원본에 새 워크플로가 생기면 병합한 뒤 바로 켜진다. 이슈에 새로 생기거나 바뀐 목록이 나오면 푸시하기 전에 확인한다. 공개 저장소에 60일 동안 활동이 없으면 GitHub가 예약 실행을 멈춘다.
 
 ## 검사 범위
 
@@ -113,7 +113,7 @@ printf '.omc/\n.planning/\n.claude/\n' >> .git/info/exclude
 ```bash
 git switch main
 git switch -c sync/vX.Y.Z
-custom/scripts/try-upstream-merge.sh vX.Y.Z   # 충돌하면 파일 목록을 보여주고 병합을 취소한다
+custom/scripts/try-upstream-merge.sh vX.Y.Z <이슈의 커밋>   # 충돌하면 파일 목록을 보여주고 병합을 취소한다
 # 충돌하면 git merge --no-ff vX.Y.Z로 다시 병합한다
 # 충돌 해결 후 병합 커밋을 만든다
 git branch -f upstream-main vX.Y.Z
@@ -123,7 +123,8 @@ node custom/scripts/check-touchpoints.mjs
 
 1. [upstream/TEMPLATE.md](upstream/TEMPLATE.md)를 복사해 `upstream/vX.Y.Z.md`를 쓰고 sync 브랜치에 커밋한다.
 2. Windows와 macOS에서 빌드하고 WireGuard 접속, 화면, 키 입력을 확인한다.
-3. 확인 후 `main`에서 `git merge --no-ff sync/vX.Y.Z`를 실행한다. 원본 이력이 끊기므로 squash와 rebase는 쓰지 않는다.
+3. `upstream-main`과 `sync/vX.Y.Z`를 `origin`에 함께 올려 GitHub에서도 빌드한다. `upstream-main`이 빠지면 원본 수정 검사가 이전 원본과 비교해 실패한다.
+4. 확인 후 `main`에서 `git merge --no-ff sync/vX.Y.Z`를 실행한다. 원본 이력이 끊기므로 squash와 rebase는 쓰지 않는다.
 
 원본 태그는 `origin`에 푸시하지 않는다. 내 릴리스 태그와 섞이지 않게 하기 위해서다.
 

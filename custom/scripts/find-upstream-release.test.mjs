@@ -4,8 +4,9 @@ import { chooseRelease, issueTitle, readBaseVersion } from './find-upstream-rele
 
 const NOW = Date.parse('2026-12-31T00:00:00Z');
 const release = (tag, publishedAt, extra = {}) => ({ tag_name: tag, published_at: publishedAt, body: '', ...extra });
-const choose = (releases, extra = {}) =>
+const chooseWithTitle = (releases, extra = {}) =>
   chooseRelease({ releases, baseVersion: '2.4.0', reportedTitles: [], now: NOW, ...extra });
+const choose = (...args) => chooseWithTitle(...args)?.tag ?? null;
 
 test('3일이 지난 새 릴리스를 고른다', () => {
   assert.equal(choose([release('v2.5.0', '2026-12-28T00:00:00Z')]), 'v2.5.0');
@@ -28,6 +29,27 @@ test('보안 수정이 있으면 기다리지 않고 최신 버전을 고른다'
   const security = release('v2.5.0', '2026-12-30T00:00:00Z', { body: 'Fixes CVE-2026-1234' });
   assert.equal(choose([security]), 'v2.5.0');
   assert.equal(choose([release('v2.5.1', '2026-12-30T12:00:00Z'), security]), 'v2.5.1');
+});
+
+test('원본이 실제로 쓰는 보안 표현을 알아보고 기능 설명과 구분한다', () => {
+  const body = (text) => [release('v2.5.0', '2026-12-30T00:00:00Z', { body: text })];
+  assert.equal(choose(body('- **Security hardening across hosts and transport**: ...')), 'v2.5.0');
+  assert.equal(choose(body('Works on the secure desktop')), null);
+});
+
+test('보안 릴리스는 제목으로 구분하고, 뒤늦게 추가된 보안 내용도 한 번만 다시 알린다', () => {
+  const releases = [release('v2.5.0', '2026-12-01T00:00:00Z', { body: 'CVE-2026-1' })];
+  const reportedTitles = [issueTitle('v2.5.0')];
+  assert.equal(chooseWithTitle(releases, { reportedTitles }).title, '원본 v2.5.0 병합 검토 (보안)');
+  assert.equal(choose(releases, { reportedTitles: [...reportedTitles, issueTitle('v2.5.0', true)] }), null);
+});
+
+test('이미 알린 보안 릴리스 뒤에 나온 일반 릴리스는 3일을 기다린다', () => {
+  const releases = [
+    release('v2.6.0', '2026-12-30T00:00:00Z'),
+    release('v2.5.0', '2026-12-01T00:00:00Z', { body: 'CVE-2026-1' }),
+  ];
+  assert.equal(choose(releases, { reportedTitles: [issueTitle('v2.5.0', true)] }), null);
 });
 
 test('초안, 시험판, 형식이 다른 태그는 무시한다', () => {

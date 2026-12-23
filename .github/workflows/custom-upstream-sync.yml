@@ -47,6 +47,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       result: ${{ steps.merge.outputs.result }}
+      commit: ${{ steps.merge.outputs.commit }}
       conflicts: ${{ steps.merge.outputs.conflicts }}
       workflows: ${{ steps.merge.outputs.workflows }}
     steps:
@@ -62,13 +63,11 @@ jobs:
           code=0
           conflicts=$(./custom/scripts/ci-merge-upstream.sh) || code=$?
           [[ $code -le 1 ]] || exit "$code"
-          workflows=''
-          if [[ $code == 0 ]]; then
-            workflows=$(git diff --name-only --diff-filter=A "$base" HEAD -- .github/workflows)
-          fi
+          workflows=$(git diff --no-renames --name-only --diff-filter=AM "$base...$UPSTREAM_TAG" -- .github/workflows)
           marker="end-$(openssl rand -hex 16)"
           {
             echo "result=$([[ $code == 0 ]] && echo clean || echo conflict)"
+            echo "commit=$(git rev-parse "$UPSTREAM_TAG^{commit}")"
             echo "conflicts<<$marker"; echo "$conflicts"; echo "$marker"
             echo "workflows<<$marker"; echo "$workflows"; echo "$marker"
           } >> "$GITHUB_OUTPUT"
@@ -80,11 +79,13 @@ jobs:
     uses: ./.github/workflows/custom-build.yml
     with:
       upstream_tag: ${{ needs.find.outputs.tag }}
+      upstream_commit: ${{ needs.merge.outputs.commit }}
 
   report:
     name: 결과 보고
     needs: [find, merge, build]
-    if: always() && needs.find.outputs.tag
+    # 네트워크 오류 등으로 병합을 시험하지 못하면 이슈를 만들지 않아 다음 날 다시 시도한다.
+    if: ${{ !cancelled() && needs.merge.outputs.result }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -95,7 +96,8 @@ jobs:
           GH_REPO: ${{ github.repository }}
           TAG: ${{ needs.find.outputs.tag }}
           TITLE: ${{ needs.find.outputs.title }}
-          MERGE_RESULT: ${{ needs.merge.outputs.result || '실행 실패' }}
+          COMMIT: ${{ needs.merge.outputs.commit }}
+          MERGE_RESULT: ${{ needs.merge.outputs.result }}
           BUILD_RESULT: ${{ needs.build.result }}
           CONFLICTS: ${{ needs.merge.outputs.conflicts }}
           NEW_WORKFLOWS: ${{ needs.merge.outputs.workflows }}
@@ -103,20 +105,20 @@ jobs:
         run: |
           {
             echo "- 원본 변경: https://github.com/LewisOrton/tailremote/releases/tag/$TAG"
+            echo "- 시험한 커밋: ${COMMIT:-알 수 없음}"
             echo "- 실행 기록: $RUN_URL"
             case "$MERGE_RESULT" in
               clean) echo '- 병합: 충돌 없음' ;;
               conflict) echo '- 병합: **충돌**' ;;
-              *) echo '- 병합: **시험하지 못함**' ;;
             esac
             case "$BUILD_RESULT" in
               success) echo '- 빌드와 테스트: 통과' ;;
               skipped) echo '- 빌드와 테스트: 실행하지 않음' ;;
-              *) echo '- 빌드와 테스트: **실패**' ;;
+              *) echo '- 빌드와 테스트: **실패**. 일시적인 오류로 보이면 태그를 넣어 다시 실행한다' ;;
             esac
             if [[ -n "$CONFLICTS" ]]; then printf '\n### 충돌한 파일\n\n```\n%s\n```\n' "$CONFLICTS"; fi
             if [[ -n "$NEW_WORKFLOWS" ]]; then
-              printf '\n### 원본에 새로 생긴 워크플로\n\n병합하면 바로 켜지므로 Actions 화면에서 꺼야 한다.\n\n```\n%s\n```\n' "$NEW_WORKFLOWS"
+              printf '\n### 새로 생기거나 바뀐 워크플로\n\n새 워크플로는 병합하면 바로 켜지므로 Actions 화면에서 끈다. 바뀐 워크플로는 꺼져 있는지 확인한다.\n\n```\n%s\n```\n' "$NEW_WORKFLOWS"
             fi
             printf '\n### 다음에 할 일\n\n`custom/README.md`의 원본 병합 절차를 따른다. 자동으로 `main`에 반영되지 않는다.\n'
           } > body.md

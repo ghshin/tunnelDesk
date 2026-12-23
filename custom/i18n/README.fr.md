@@ -9,7 +9,7 @@ TunnelDesk est un projet de bureau à distance basé sur [TailRemote](https://gi
 
 ## État actuel
 
-**En cours de développement.** Le code Windows, basé sur TailRemote v2.4.0, intègre les changements ci-dessous. Le code macOS est écrit, mais n'a pas encore été compilé ni testé, et aucun téléchargement n'est proposé. Si vous avez besoin d'un programme utilisable dès maintenant, utilisez le [TailRemote d'origine](https://github.com/LewisOrton/tailremote).
+**En cours de développement.** Le code Windows, basé sur TailRemote v2.4.0, intègre les changements ci-dessous. Le code macOS est écrit, mais seule la compilation a été vérifiée, pas l'exécution, et aucun téléchargement n'est proposé. Si vous avez besoin d'un programme utilisable dès maintenant, utilisez le [TailRemote d'origine](https://github.com/LewisOrton/tailremote).
 
 Changements de la première version (0.1.0) :
 
