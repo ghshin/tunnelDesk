@@ -1,0 +1,76 @@
+# TunnelDesk
+
+[TailRemote](https://github.com/LewisOrton/tailremote)를 코어로 삼아 WireGuard 내부망 접속을 기본으로 바꾼 수정 버전이다. TailRemote의 공식 버전이 아니며 원작자와 관련이 없다. 2026-12-23부터 수정했고, 라이선스는 원본과 같은 AGPL-3.0이다.
+
+## 저장소 역할
+
+| 저장소 | 역할 | 반영 방식 |
+|---|---|---|
+| `LewisOrton/tailremote` | 코어 | 릴리스 태그를 3일 뒤 `git merge`. 보안 수정은 즉시 |
+| `kstost/cokactail`, `kstost/cokactail-viewer` | 아이디어 참고 | 병합하지 않음. [references/ideas.md](references/ideas.md)에 검토 결과만 기록 |
+
+## 브랜치
+
+| 브랜치 | 용도 |
+|---|---|
+| `upstream-main` | 병합한 원본 릴리스. 직접 수정하지 않는다 |
+| `main` | 내 버전 |
+| `feat/*` | 내 기능 |
+| `sync/vX.Y.Z` | 원본 병합 작업. 확인 후 `main`에 합친다 |
+
+## 수정 규칙
+
+1. 새 코드는 아래 폴더의 새 파일에 쓴다. 원본 파일에는 호출만 추가한다.
+   - `windows/host/custom/`
+   - `macos/Sources/TailRemote/Custom/`
+   - `web/custom/`
+   - `.github/workflows/custom-*.yml`
+   - 테스트: `windows/tests/custom/`, `macos/Tests/HostHTTPServerTests/Custom/`, `tests/custom/`
+2. 원본 파일을 고치면 그 자리에 `CUSTOM(WG-001)`처럼 표시하고 [core-touchpoints.md](core-touchpoints.md)에 기록한다.
+3. 원본 파일을 지우거나 이름을 바꾸지 않는다. 쓰지 않는 `linux/`도 그대로 둔다.
+4. 수정마다 테스트를 둔다. 충돌 없이 병합돼도 동작이 깨질 수 있기 때문이다.
+
+## 커밋 전 검사
+
+```bash
+node --test custom/scripts/check-touchpoints.test.mjs
+node custom/scripts/check-touchpoints.mjs
+```
+
+검사는 파일 단위다. 이미 기록된 파일에 다른 수정을 더하면 잡지 못하므로 수정마다 표시를 직접 남긴다.
+
+원본 병합 커밋은 예외다. `upstream-main`을 옮기기 전에는 원본의 변경이 모두 내 수정으로 잡히므로, 아래 순서대로 커밋한 뒤 검사한다.
+
+## 새로 클론했을 때
+
+```bash
+git config rerere.enabled true
+git config core.autocrlf false
+git remote add upstream https://github.com/LewisOrton/tailremote.git
+git remote set-url --push upstream DISABLED
+git branch upstream-main origin/upstream-main
+printf '.omc/\n.planning/\n.claude/\n' >> .git/info/exclude
+```
+
+## 원본 병합 절차
+
+```bash
+git fetch upstream --tags
+git switch main
+git switch -c sync/vX.Y.Z
+git merge --no-ff vX.Y.Z
+# 충돌 해결 후 병합 커밋을 만든다
+git branch -f upstream-main vX.Y.Z
+git diff --check upstream-main   # 남은 충돌 표식 확인
+node custom/scripts/check-touchpoints.mjs
+```
+
+1. [upstream/TEMPLATE.md](upstream/TEMPLATE.md)를 복사해 `upstream/vX.Y.Z.md`를 쓰고 sync 브랜치에 커밋한다.
+2. Windows와 macOS에서 빌드하고 WireGuard 접속, 화면, 키 입력을 확인한다.
+3. 확인 후 `main`에서 `git merge --no-ff sync/vX.Y.Z`를 실행한다. 원본 이력이 끊기므로 squash와 rebase는 쓰지 않는다.
+
+원본 태그는 `origin`에 푸시하지 않는다. 내 릴리스 태그와 섞이지 않게 하기 위해서다.
+
+## 버전
+
+내 이름과 버전은 [version.json](version.json)에 둔다. 원본 버전은 원본 파일에서 읽으므로 여기에 적지 않는다. 릴리스 태그는 `tunneldesk-v0.1.0` 형식이다.
