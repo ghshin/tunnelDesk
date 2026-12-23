@@ -1,5 +1,6 @@
 #include "DirectNetwork.h"
 #include "I18n.h"
+#include "custom/PanelWindow.h"
 #include "custom/TunnelDesk.h"
 #include "updater/Updater.h"
 #include <winsock2.h>
@@ -115,6 +116,29 @@ int testNameAndVersions() {
     return 0;
 }
 
+int testQuitClosesPanelWindow() {
+    constexpr auto className = L"TunnelDesk.TestPanel";
+    static bool closed = false;
+    WNDCLASSW windowClass{};
+    windowClass.hInstance = GetModuleHandleW(nullptr);
+    windowClass.lpszClassName = className;
+    windowClass.lpfnWndProc = [](HWND window, UINT message, WPARAM w, LPARAM l) -> LRESULT {
+        if (message == WM_CLOSE) closed = true;
+        return DefWindowProcW(window, message, w, l);
+    };
+    CHECK(RegisterClassW(&windowClass) != 0);
+
+    custom::closePanelWindow(className); // 창이 없어도 문제없어야 한다.
+    HWND window = CreateWindowW(className, L"", 0, 0, 0, 0, 0, nullptr, nullptr, windowClass.hInstance, nullptr);
+    CHECK(window != nullptr);
+    custom::closePanelWindow(className);
+    MSG message{};
+    while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&message);
+    CHECK(closed);
+    CHECK(!IsWindow(window));
+    return 0;
+}
+
 // 이 PC에 켜진 WireGuard가 있으면 실제 목록의 첫 번째인지 확인한다. 주소와 이름은 출력하지 않는다.
 int testRealAdapters() {
     ULONG size = 65536;
@@ -139,7 +163,7 @@ int testRealAdapters() {
 int main() {
     for (auto test : {testWireGuardDetection, testWireGuardComesFirst, testNameLookupsKeepLanAddress, testChosenAddressSurvivesReorder,
                       testDirectNetworkDefault, testFirstTab, testUpstreamUpdatesAreOff,
-                      testNameAndVersions, testRealAdapters}) {
+                      testNameAndVersions, testQuitClosesPanelWindow, testRealAdapters}) {
         if (test() != 0) return 1;
     }
     std::puts("test_tunneldesk: ALL PASSED");
