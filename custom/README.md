@@ -76,7 +76,20 @@ open ~/Applications/TunnelDesk.app
 
 ## GitHub Actions
 
-원본의 `build-windows.yml`은 이름을 바꾸지 않은 소스를 빌드하므로 `test_tunneldesk`가 실패하고, `release.yml`은 원본 TailRemote를 덮어쓰는 설치 파일을 만든다. 4단계에서 내 워크플로를 만들 때까지 저장소의 Actions를 꺼 둔다. 다시 켤 때도 원본의 `Build Windows`와 `Release`는 끈 채로 둔다.
+| 워크플로 | 실행 시점 | 하는 일 |
+|---|---|---|
+| `TunnelDesk Build` | `main`, `feat/**`, `sync/**`에 푸시할 때 | Windows와 macOS에서 빌드하고 테스트한다 |
+| `Upstream Sync` | 매일 오전 9시 17분(한국 시간), 직접 실행 | 원본의 새 릴리스를 병합해 보고 결과를 이슈로 남긴다 |
+
+`Upstream Sync`는 릴리스가 나온 지 3일이 지나면 시험한다. 릴리스 설명에 보안 수정이 있으면 기다리지 않는다. 한 버전은 한 번만 보고하며, 다시 시험하려면 태그를 입력해 직접 실행한다. 저장소에는 쓰지 않으므로 `main` 반영은 아래 병합 절차로 사람이 한다.
+
+처음 켤 때는 다음 순서를 지킨다. 원본의 워크플로를 먼저 꺼야 원본 이름으로 된 빌드가 실행되지 않는다.
+
+1. Settings → Actions → General에서 Actions를 허용하고, Workflow permissions는 읽기 전용으로 둔다.
+2. Actions 화면에서 원본의 `Build Windows (Unsigned)`, `CI Checks`, `Release`, `Auto-close External Pull Requests`를 각각 `Disable workflow`로 끈다.
+3. `Upstream Sync`를 직접 실행해 동작을 확인한다.
+
+원본에 새 워크플로가 생기면 병합한 뒤 바로 켜진다. 이슈에 목록이 나오면 푸시하기 전에 확인한다. 공개 저장소에 60일 동안 활동이 없으면 GitHub가 예약 실행을 멈춘다.
 
 ## 검사 범위
 
@@ -98,10 +111,10 @@ printf '.omc/\n.planning/\n.claude/\n' >> .git/info/exclude
 ## 원본 병합 절차
 
 ```bash
-git fetch upstream --tags
 git switch main
 git switch -c sync/vX.Y.Z
-git merge --no-ff vX.Y.Z
+custom/scripts/try-upstream-merge.sh vX.Y.Z   # 충돌하면 파일 목록을 보여주고 병합을 취소한다
+# 충돌하면 git merge --no-ff vX.Y.Z로 다시 병합한다
 # 충돌 해결 후 병합 커밋을 만든다
 git branch -f upstream-main vX.Y.Z
 git diff --check upstream-main   # 남은 충돌 표식 확인
