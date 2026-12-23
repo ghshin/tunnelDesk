@@ -121,6 +121,14 @@ final class AppUpdater {
         showAlerts: Bool = true,
         completion: (@MainActor (String?) -> Void)? = nil
     ) {
+        // CUSTOM(APP-002): an upstream release would overwrite TunnelDesk. Tests use their own instances.
+        if self === AppUpdater.shared {
+            if manual, showAlerts {
+                showInfoAlert(title: CustomRules.versionSummary(upstream: currentVersion), body: "")
+            }
+            completion?(manual ? CustomRules.updatesDisabled : nil)
+            return
+        }
         switch state {
         case .checking, .downloading, .verifying, .installing:
             completion?(nil)

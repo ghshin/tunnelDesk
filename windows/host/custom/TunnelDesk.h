@@ -27,8 +27,10 @@ inline std::string lanFirstAddress(const std::vector<DirectInterface>& interface
 }
 
 // WG-003: Tailscale이 설치돼 있어도 저장된 설정이 없으면 켠다.
+// 항목이 있는데 값이 깨졌으면 사용자의 선택을 알 수 없으므로 켜지 않는다.
 inline DirectConfig parseDirectConfig(JsonVal root) {
-    return tv::parseDirectConfig(root, false);
+    const bool damaged = root.contains("directNetwork") && !root["directNetwork"]["enabled"].isBool();
+    return tv::parseDirectConfig(root, damaged);
 }
 
 // WG-002: 어댑터가 켜지고 꺼지면 순서가 바뀌므로 고른 주소를 번호가 아니라 이름표로 기억한다.

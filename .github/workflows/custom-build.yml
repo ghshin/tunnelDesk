@@ -1,0 +1,86 @@
+# TunnelDesk를 빌드하고 테스트한다. upstream_tag를 받으면 원본을 병합한 상태로 확인한다.
+# 원본 코드를 실행하므로 읽기 권한만 준다. 나중에 만드는 릴리스 워크플로는 이 저장소의 캐시를 쓰지 않는다.
+name: TunnelDesk Build
+
+on:
+  push:
+    branches: [main, 'feat/**', 'sync/**']
+    paths: ['**', '!**.md', 'custom/core-touchpoints.md']
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      upstream_tag:
+        type: string
+        required: true
+      upstream_commit:
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tunneldesk-build-${{ github.ref }}-${{ inputs.upstream_tag }}
+  cancel-in-progress: true
+
+env:
+  UPSTREAM_TAG: ${{ inputs.upstream_tag }}
+  UPSTREAM_COMMIT: ${{ inputs.upstream_commit }}
+  PYTHONUTF8: '1'
+
+jobs:
+  checks:
+    name: 규칙과 웹 테스트
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 원본 병합
+        if: inputs.upstream_tag
+        run: ./custom/scripts/ci-merge-upstream.sh
+      - run: node custom/scripts/check-touchpoints.mjs
+      - run: node --test custom/scripts/*.test.mjs tests/*.test.mjs tests/custom/*.test.mjs
+      - run: python3 scripts/minify-web.py --check
+
+  windows:
+    name: Windows
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - name: 줄바꿈을 바꾸지 않게 설정
+        run: git config --global core.autocrlf false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 원본 병합
+        if: inputs.upstream_tag
+        shell: bash
+        run: ./custom/scripts/ci-merge-upstream.sh
+      - name: 빌드와 단위 테스트
+        shell: pwsh
+        run: ./custom/scripts/build-windows.ps1 -Tests
+      - name: HTTP 테스트
+        shell: bash
+        run: |
+          host="$(cygpath -w "$PWD/dist/tunneldesk/output/build-x64/Release/tunneldesk-http-test.exe")"
+          python dist/tunneldesk/source/tests/windows/test_http_contract.py --host "$host"
+          python dist/tunneldesk/source/tests/custom/test_i18n_http.py --host "$host"
+
+  macos:
+    name: macOS
+    runs-on: macos-26
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: 원본 병합
+        if: inputs.upstream_tag
+        run: ./custom/scripts/ci-merge-upstream.sh
+      - name: 빌드와 테스트
+        run: ./custom/scripts/build-macos.sh --tests --no-install

@@ -35,12 +35,31 @@ test('접속 포트는 앱 코드에서만 바꾼다', () => {
 });
 
 test('내 코드와 범위 밖 파일은 바꾸지 않는다', () => {
-  for (const path of ['windows/host/custom/TunnelDesk.h', 'windows/tests/custom/a.cpp', 'tailrtc/src/a.c', 'windows/Packaging/a.ico']) {
+  for (const path of ['windows/host/custom/TunnelDesk.h', 'windows/tests/custom/a.cpp', 'macos/Sources/TailRemote/Custom/A.swift', 'tailrtc/src/a.c', 'windows/Packaging/a.ico']) {
     assert.equal(isolate('TailRemote 17581', path), 'TailRemote 17581');
   }
 });
 
+test('설정을 함께 쓰게 만드는 환경 변수 이름을 바꾼다', () => {
+  const path = 'macos/Sources/TailRemote/DirectNetwork.swift';
+  assert.equal(isolate('["TAILREMOTE_SETTINGS_PATH"]', path), '["TUNNELDESK_SETTINGS_PATH"]');
+  assert.equal(isolate('["TAILREMOTE_ALLOW_SW_ENCODER"]', path), '["TUNNELDESK_ALLOW_SW_ENCODER"]');
+  assert.equal(isolate('#if TAILREMOTE_RELEASE_APP', path), '#if TAILREMOTE_RELEASE_APP');
+});
+
+test('macOS 앱은 원작자의 도메인을 쓰지 않고 서비스 이름은 유지한다', () => {
+  const path = 'macos/Sources/TailRemote/CLI.swift';
+  assert.equal(isolate('"com.reddawn.tailremote.daemon"', path), '"io.github.ghshin.tunneldesk.daemon"');
+  assert.equal(isolate('localPort: UInt16 = 17581; defaultPort = 7444', path), 'localPort: UInt16 = 17591; defaultPort = 7445');
+  for (const text of ['"service": "tailremote",', 'dict["service"] as? String == "tailremote"']) {
+    assert.equal(isolate(text, path), text);
+  }
+  assert.equal(isolate('port: 7444', 'macos/Tests/A.swift'), 'port: 7444');
+});
+
 test('파일 이름도 바꾼다', () => {
+  assert.equal(isolatePath('macos/Packaging/com.reddawn.tailremote.daemon.plist'), 'macos/Packaging/io.github.ghshin.tunneldesk.daemon.plist');
+  assert.equal(isolatePath('macos/Sources/TailRemote/Custom/CustomRules.swift'), 'macos/Sources/TunnelDesk/Custom/CustomRules.swift');
   assert.equal(isolatePath('windows/Packaging/TailRemote.ico'), 'windows/Packaging/TunnelDesk.ico');
 });
 
@@ -59,9 +78,12 @@ test('원본의 코드 모양이 바뀌어 규칙이 빗나가면 알린다', ()
   const normal = [
     ['windows/host/HostRoutes.cpp', 'set("service", "tailremote")'],
     ['windows/host/Peer.cpp', '"tailremote" "tailremote"'],
+    ['macos/Sources/TunnelDesk/HostControllerRoutes.swift', '"service": "tailremote"'],
+    ['macos/Sources/VirtualDisplay/TVVirtualMonitor.m', isolate('serialNum = 1;', 'macos/Sources/VirtualDisplay/TVVirtualMonitor.m')],
+    ['macos/Sources/TunnelDesk/PeerDiscovery.swift', '"tailremote" "tailremote"'],
   ];
   assert.deepEqual(findStageProblems(new Map(normal)), []);
-  assert.equal(findStageProblems(new Map([normal[0]])).length, 1);
+  assert.equal(findStageProblems(new Map(normal.slice(0, 4))).length, 1);
   assert.equal(findStageProblems(new Map([...normal, ['shared/a.h', 'port = 17583']])).length, 1);
   assert.equal(findStageProblems(new Map([...normal, ['shared/a.h', 'port = 7444']])).length, 1);
   assert.deepEqual(findStageProblems(new Map([...normal, ['windows/tests/a.cpp', ':7444/']])), []);

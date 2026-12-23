@@ -70,6 +70,10 @@ int testDirectNetworkDefault() {
     CHECK(saved.port == 8444);
     CHECK(saved.token == "A3K9M7");
 
+    for (const char* damaged : {R"({"directNetwork":{"enabled":"no"}})", R"({"directNetwork":{"port":8444}})", R"({"directNetwork":null})"}) {
+        CHECK(!custom::parseDirectConfig(JsonDoc::parse(damaged).root()).enabled);
+    }
+
     auto unreadable = JsonDoc::parse(custom::settingsFallback(true));
     CHECK(!custom::parseDirectConfig(unreadable.root()).enabled);
     auto missing = JsonDoc::parse(custom::settingsFallback(false));

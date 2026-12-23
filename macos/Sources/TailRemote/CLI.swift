@@ -67,7 +67,7 @@ enum TailRemoteCLI {
           tailremote stop                    Stop the running TailRemote host
           tailremote status                  Show host status, URL, displays, and online peers
           tailremote url                     Print this device's HTTPS remote desktop URL
-          tailremote update                  Check for updates and install if available
+          tailremote update                  Not available in TunnelDesk
           tailremote display add --width W --height H [--hidpi]
                                              Create a virtual display
           tailremote display remove          Remove the virtual display
@@ -470,6 +470,7 @@ enum TailRemoteCLI {
         }
 
         outKV("Device:   ", rawStr(status, "name") ?? "Mac")
+        outKV("Product:  ", "TunnelDesk " + CustomRules.version) // CUSTOM(APP-001)
         if let version, !version.isEmpty {
             if let availableVersion, !availableVersion.isEmpty, availableVersion != version {
                 outKV("Version:  ", version + " (" + availableVersion + " available; run `tailremote update`)")
