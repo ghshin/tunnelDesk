@@ -73,6 +73,13 @@ int testDirectNetworkDefault() {
     CHECK(!custom::parseDirectConfig(unreadable.root()).enabled);
     auto missing = JsonDoc::parse(custom::settingsFallback(false));
     CHECK(custom::parseDirectConfig(missing.root()).enabled);
+
+    // 깨진 파일에 다른 항목을 저장한 뒤 다시 읽어도 꺼져 있어야 한다.
+    auto repaired = MutJsonDoc::parseObjectOrEmpty(custom::usableSettings("{broken", true));
+    repaired.root().set("other", true);
+    CHECK(!custom::parseDirectConfig(JsonDoc::parse(repaired.dump()).root()).enabled);
+    CHECK(custom::usableSettings("", false) == "{}");
+    CHECK(custom::usableSettings(R"({"a":1})", true) == R"({"a":1})");
     return 0;
 }
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findLeftovers, i18nVersion, isolate, isolatePath } from './stage-tunneldesk.mjs';
+import { findLeftovers, findStageProblems, i18nVersion, isolate, isolatePath } from './stage-tunneldesk.mjs';
 
 const HOST = 'windows/host/Main.cpp';
 
@@ -49,6 +49,22 @@ test('빌드 결과에 남은 이름을 두 가지 문자 형식에서 찾는다
   assert.deepEqual(findLeftovers(allowed), []);
   assert.equal(findLeftovers(Buffer.from('Software\\TailRemote\0', 'utf16le')).length, 1);
   assert.equal(findLeftovers(Buffer.from('x\0http://127.0.0.1:17581\0')).length, 1);
+});
+
+test('주소 바로 뒤에 붙은 문장의 이름은 바꾼다', () => {
+  assert.equal(isolate('https://tailremote.com/SKILL.md，TailRemote', 'web/a.js'), 'https://tailremote.com/SKILL.md，TunnelDesk');
+});
+
+test('원본의 코드 모양이 바뀌어 규칙이 빗나가면 알린다', () => {
+  const normal = [
+    ['windows/host/HostRoutes.cpp', 'set("service", "tailremote")'],
+    ['windows/host/Peer.cpp', '"tailremote" "tailremote"'],
+  ];
+  assert.deepEqual(findStageProblems(new Map(normal)), []);
+  assert.equal(findStageProblems(new Map([normal[0]])).length, 1);
+  assert.equal(findStageProblems(new Map([...normal, ['shared/a.h', 'port = 17583']])).length, 1);
+  assert.equal(findStageProblems(new Map([...normal, ['shared/a.h', 'port = 7444']])).length, 1);
+  assert.deepEqual(findStageProblems(new Map([...normal, ['windows/tests/a.cpp', ':7444/']])), []);
 });
 
 test('번역 버전은 언어 순서와 키 순서를 고정해 계산한다', () => {

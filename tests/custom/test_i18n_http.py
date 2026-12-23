@@ -1,5 +1,5 @@
 """호스트가 번역 파일을 제공하는지 확인한다.
-사용법: python tests/custom/test_i18n_http.py --host <tailremote-http-test.exe>
+사용법: python tests/custom/test_i18n_http.py --host <tunneldesk-http-test.exe>
 """
 import sys
 import unittest

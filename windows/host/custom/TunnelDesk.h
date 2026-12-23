@@ -46,6 +46,11 @@ inline const char* settingsFallback(bool settingsExist) {
     return settingsExist ? R"({"directNetwork":{"enabled":false}})" : "{}";
 }
 
+// WG-003: 읽을 때와 저장할 때 모두 써야, 깨진 파일을 다시 저장한 뒤에도 꺼진 상태가 유지된다.
+inline std::string usableSettings(std::string text, bool settingsExist) {
+    return JsonDoc::parse(text).isObject() ? text : settingsFallback(settingsExist);
+}
+
 // WG-003: savedTab은 저장된 값이 없으면 nullptr이다.
 inline bool opensDirectTab(const wchar_t* savedTab) {
     return !savedTab || _wcsicmp(savedTab, L"direct") == 0;

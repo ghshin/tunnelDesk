@@ -22,7 +22,7 @@ const MANIFEST_NAME = '.tunneldesk-stage.json';
 
 // 원작자 주소, 저작권, 다른 기기가 확인하는 서비스 이름은 바꾸지 않는다.
 const KEPT_NAMES = [
-  String.raw`https?:\/\/[^\s"'\`\\)]+`,
+  String.raw`https?:\/\/[\w.~:/?#@!$&*+,;=%-]+`,
   String.raw`\b(?:dl|updates)\.tailremote\.com`,
   'TailRemote Contributors',
   String.raw`"service", "tailremote"`,
@@ -72,6 +72,21 @@ export function findLeftovers(binary) {
     /127\.0\.0\.1:17581/.test(text) || /tailremote/i.test(text.replace(ALLOWED_LEFTOVERS, ''))))];
 }
 
+// 원본의 코드 모양이 바뀌면 변환 규칙이 조용히 빗나가므로, 빌드 전에 멈춰 사람이 확인하게 한다.
+const EXPECTED_SERVICE_NAMES = { 'windows/host/HostRoutes.cpp': 1, 'windows/host/Peer.cpp': 2 };
+export function findStageProblems(contents) {
+  const problems = Object.entries(EXPECTED_SERVICE_NAMES).flatMap(([path, expected]) => {
+    const found = (contents.get(path) ?? '').match(/"tailremote"/g)?.length ?? 0;
+    return found === expected ? [] : [`${path}: 서비스 이름 "tailremote"가 ${expected}개여야 하는데 ${found}개입니다.`];
+  });
+  for (const [path, text] of contents) {
+    if (path.includes('/custom/') || !/^(windows|web|shared|tailrtc\/src)\//.test(path)) continue;
+    if (/(?<!\d)1758\d(?!\d)/.test(text)) problems.push(`${path}: 원본의 내부 포트(1758x)가 남았습니다.`);
+    if (!path.startsWith('windows/tests/') && /(?<!\d)7444(?!\d)/.test(text)) problems.push(`${path}: 원본의 접속 포트(7444)가 남았습니다.`);
+  }
+  return problems;
+}
+
 function writeIfChanged(path, content) {
   // 바뀌지 않은 파일의 시각을 유지해야 다음 빌드가 필요한 것만 다시 컴파일한다.
   if (existsSync(path) && readFileSync(path).equals(content)) return;
@@ -86,6 +101,11 @@ function stage(repository, target) {
     cwd: repository, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024,
   }).split('\0').filter((path) => path && existsSync(join(repository, path)));
 
+  const untracked = execFileSync('git', ['ls-files', '-oz', '--exclude-standard', '--', ...STAGED_PATHS], {
+    cwd: repository, encoding: 'utf8',
+  }).split('\0').filter(Boolean);
+  if (untracked.length) console.warn(`커밋하지 않은 새 파일도 빌드에 들어갑니다: ${untracked.join(', ')}`);
+
   const contents = new Map(listed.map((path) => {
     const original = readFileSync(join(repository, path));
     const changed = isRenamed(path) && TEXT_EXTENSIONS.has(extname(path));
@@ -97,6 +117,15 @@ function stage(repository, target) {
   if (!versionPattern.test(i18nSource)) throw new Error('web/i18n.js에서 I18N_VERSION을 찾지 못했습니다.');
   contents.set('web/i18n.js', Buffer.from(i18nSource.replace(versionPattern, `$1${version}$2`)));
 
+  const textContents = new Map([...contents]
+    .filter(([path]) => TEXT_EXTENSIONS.has(extname(path)))
+    .map(([path, content]) => [path, content.toString('utf8')]));
+  const problems = findStageProblems(textContents);
+  if (problems.length) throw new Error(`변환 규칙을 확인하세요.\n${problems.join('\n')}`);
+
+  // 중간에 멈춰도 다시 실행할 수 있도록 목록을 먼저 쓴다.
+  mkdirSync(target, { recursive: true });
+  writeFileSync(manifestPath, JSON.stringify([...new Set([...previous, ...contents.keys()])]));
   for (const path of previous) if (!contents.has(path)) rmSync(join(target, path), { force: true });
   for (const [path, content] of contents) writeIfChanged(join(target, path), content);
   writeFileSync(manifestPath, JSON.stringify([...contents.keys()]));

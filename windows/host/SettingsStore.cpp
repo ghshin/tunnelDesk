@@ -322,6 +322,13 @@ std::string readSettingsBytes(const std::wstring& primary) {
     return readFileBytes(legacyUserSettingsPath());
 }
 
+// CUSTOM(WG-003)
+std::string readUsableSettings(const std::wstring& primary) {
+    auto text = readSettingsBytes(primary);
+    const bool exists = !text.empty() || GetFileAttributesW(primary.c_str()) != INVALID_FILE_ATTRIBUTES;
+    return custom::usableSettings(std::move(text), exists);
+}
+
 } // namespace
 
 JsonDoc read() {
@@ -338,12 +345,7 @@ JsonDoc read() {
             }
         }
     }
-    auto text = readSettingsBytes(path);
-    auto doc = JsonDoc::parse(text);
-    if (doc.isObject()) return doc;
-    // CUSTOM(WG-003)
-    const bool exists = !text.empty() || GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES;
-    return JsonDoc::parse(custom::settingsFallback(exists));
+    return JsonDoc::parse(readUsableSettings(path)); // CUSTOM(WG-003)
 }
 
 bool writeAtomicNoReparse(const std::wstring& path, std::string_view payload, const char* label, std::string* err) {
@@ -428,7 +430,7 @@ bool update(const std::function<void(MutJsonVal)>& mutate, std::string* err) {
         if (err) *err = "Could not secure settings directory";
         return false;
     }
-    auto doc = MutJsonDoc::parseObjectOrEmpty(readSettingsBytes(path));
+    auto doc = MutJsonDoc::parseObjectOrEmpty(readUsableSettings(path)); // CUSTOM(WG-003)
     mutate(doc.root());
     std::string payload = doc.dump(true);
     payload.push_back('\n');

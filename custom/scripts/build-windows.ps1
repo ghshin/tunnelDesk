@@ -26,4 +26,12 @@ if ($LASTEXITCODE -ne 0) { throw '소스 복사에 실패했습니다.' }
 $release = Join-Path $output 'build-x64\Release'
 node "$PSScriptRoot/stage-tunneldesk.mjs" --verify "$release\TunnelDesk.exe" "$release\tunneldesk.com" "$release\TunnelDesk.Setup.exe"
 if ($LASTEXITCODE -ne 0) { throw '원본 이름이 남아 있어 함께 실행할 수 없습니다.' }
+
+if ($Tests) {
+  ctest --test-dir "$output/build-x64" -C Release -j 4 --output-on-failure -E '^test_direct_network$' | Out-Host
+  if ($LASTEXITCODE -ne 0) { throw 'Windows 단위 테스트에 실패했습니다.' }
+  # 원본에서도 실패하는 테스트라 결과만 보여준다. custom/upstream/의 기준 결과와 비교한다.
+  ctest --test-dir "$output/build-x64" -C Release --output-on-failure -R '^test_direct_network$' | Out-Host
+  Write-Output 'HTTP 테스트는 실행하지 않았습니다. custom/README.md의 명령으로 실행하세요.'
+}
 Write-Output "$release\TunnelDesk.exe"
