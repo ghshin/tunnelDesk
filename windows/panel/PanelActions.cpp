@@ -1,6 +1,7 @@
 #include "BrowserSelect.h"
 #include "PanelState.h"
 #include "WinFs.h"
+#include "custom/TunnelDesk.h" // CUSTOM(WG-002)
 
 namespace panel_ui {
 namespace {
@@ -603,6 +604,7 @@ void activate(int id) {
             return;
         if (choice >= 3000 && choice < 3000 + model.directAddresses.size()) {
             directAddrIndex = int(choice - 3000);
+            tv::custom::chosenAddressLabel = model.directAddresses[directAddrIndex].label; // CUSTOM(WG-002)
             render();
         }
         return;

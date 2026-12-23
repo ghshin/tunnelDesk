@@ -1,5 +1,6 @@
 #include "SettingsStore.h"
 #include "WinFs.h"
+#include "custom/TunnelDesk.h" // CUSTOM(WG-003)
 #include <windows.h>
 #include <aclapi.h>
 #include <bcrypt.h>
@@ -329,18 +330,20 @@ JsonDoc read() {
     if (!path.empty()) {
         auto parent = fs::parentPath(path);
         if (isPathReparsePoint(parent) || isPathReparsePoint(path)) {
-            return JsonDoc::parse("{}");
+            return JsonDoc::parse(custom::settingsFallback(true)); // CUSTOM(WG-003)
         }
         if (GetFileAttributesW(parent.c_str()) != INVALID_FILE_ATTRIBUTES) {
             if (!ensurePrivateMachineDirAcl(parent, path)) {
-                return JsonDoc::parse("{}");
+                return JsonDoc::parse(custom::settingsFallback(true)); // CUSTOM(WG-003)
             }
         }
     }
     auto text = readSettingsBytes(path);
     auto doc = JsonDoc::parse(text);
     if (doc.isObject()) return doc;
-    return JsonDoc::parse("{}");
+    // CUSTOM(WG-003)
+    const bool exists = !text.empty() || GetFileAttributesW(path.c_str()) != INVALID_FILE_ATTRIBUTES;
+    return JsonDoc::parse(custom::settingsFallback(exists));
 }
 
 bool writeAtomicNoReparse(const std::wstring& path, std::string_view payload, const char* label, std::string* err) {

@@ -87,7 +87,7 @@ void printHelp() {
         "  tailremote stop                    Stop the running TailRemote host\n"
         "  tailremote status                  Show host status, URL, displays, and online peers\n"
         "  tailremote url                     Print this device's HTTPS remote desktop URL\n"
-        "  tailremote update                  Check for updates and install if available\n"
+        "  tailremote update                  Not available in TunnelDesk\n" // CUSTOM(APP-002)
         "  tailremote direct on [--port N]    Enable Direct Network (LAN / VPN) listener\n"
         "  tailremote direct off              Disable Direct Network listener\n"
         "  tailremote direct rotate-token     Generate a new Direct Network passcode\n"

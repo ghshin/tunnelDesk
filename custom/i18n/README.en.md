@@ -9,9 +9,9 @@
 
 ## Status
 
-**In development.** The app code is currently identical to TailRemote v2.4.0. None of the changes below are in place yet, and there are no downloads. If you need a working program today, use the [original TailRemote](https://github.com/LewisOrton/tailremote).
+**In development.** The Windows code, based on TailRemote v2.4.0, includes the changes below. They have not been applied to macOS yet, and there are no downloads. If you need a working program today, use the [original TailRemote](https://github.com/LewisOrton/tailremote).
 
-Planned for the first version (0.1.0):
+Changes in the first version (0.1.0):
 
 - Recognize WireGuard adapters whatever the tunnel is named
 - Select the WireGuard address first

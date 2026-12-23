@@ -19,27 +19,28 @@
 ## WG-002 — WireGuard 주소를 맨 앞에 표시
 
 - 상태: 적용
-- 파일: `windows/host/DirectNetwork.cpp`, `windows/host/Host.cpp`
+- 파일: `windows/host/DirectNetwork.cpp`, `windows/host/Host.cpp`, `windows/panel/PanelActions.cpp`, `windows/panel/PanelLayout.cpp`
 - 이유: 원본은 LAN 주소를 VPN 주소보다 먼저 보여주고 첫 번째 주소를 기본으로 선택한다. 2026-12-23 Windows 실행에서 WireGuard가 `Private`로 표시되고 LAN이 선택되는 것을 확인했다.
 - 확인: LAN과 WireGuard가 함께 있을 때 WireGuard 주소가 첫 번째인 단위 테스트
-- 구현 참고: mDNS는 원본에서 첫 번째 주소를 알린다. WireGuard가 첫 번째가 되면 LAN 기기의 자동 검색이 깨지므로 `Host.cpp`에서 LAN 주소를 따로 고른다.
+- 구현 참고: mDNS는 원본에서 첫 번째 주소를 알린다. WireGuard가 첫 번째가 되면 LAN 기기의 자동 검색이 깨지므로 `Host.cpp`에서 LAN 주소를 따로 고른다. 이름으로 접속한 기기의 영상 연결 주소도 같다. 앱에서 고른 주소는 순서가 바뀌어도 유지한다.
 - 남은 일: macOS `macos/Sources/TailRemote/DirectNetwork.swift`
 - 제거 조건: 원본에 기본 네트워크를 고르는 설정이 생긴다
 
 ## WG-003 — Direct Network를 기본으로 사용
 
 - 상태: 적용
-- 파일: `windows/host/DirectNetwork.cpp`, `windows/panel/PanelLayout.cpp`
+- 파일: `windows/host/DirectNetwork.cpp`, `windows/host/SettingsStore.cpp`, `windows/panel/PanelLayout.cpp`
 - 이유: 원본은 Tailscale이 설치돼 있으면 Direct Network를 끈 채 시작한다. 탭은 설치 여부와 무관하게 저장값이 없으면 Tailscale을 먼저 보여준다.
 - 확인: 저장된 설정이 없으면 켜지고, 사용자가 끈 설정은 유지되는 단위 테스트
-- 구현 참고: 원본 테스트가 `parseDirectConfig`의 기본값을 확인하므로 그 함수는 두고 호출하는 쪽만 바꿨다.
+- 구현 참고: 원본 테스트가 `parseDirectConfig`의 기본값을 확인하므로 그 함수는 두고 호출하는 쪽만 바꿨다. 설정 파일이 있는데 읽지 못하면 켜지 않는다. 설정 파일은 원본과 함께 쓰므로 켜진 상태가 저장되면 원본을 실행해도 켜져 있다.
+- 알려진 한계: 설치 프로그램 없이 실행하면 방화벽 규칙이 자동으로 생기지 않고 오류도 표시되지 않는다. 접속이 안 되면 앱에서 직접 연결을 껐다가 다시 켜고 관리자 권한을 허용한다.
 - 남은 일: macOS `macos/Sources/TailRemote/DirectNetwork.swift`, `macos/Sources/TailRemote/UI/HubViewModel.swift`
 - 제거 조건: 원본에 기본 접속 방식을 고르는 설정이 생긴다
 
 ## APP-001 — 앱 이름과 버전 표시
 
 - 상태: 적용
-- 파일: `windows/CMakeLists.txt`, `windows/host/I18n.cpp`, `windows/host/Main.cpp`, `windows/host/cli/CliStatus.cpp`, `windows/panel/Panel.cpp`, `windows/panel/PanelLayout.cpp`
+- 파일: `windows/CMakeLists.txt`, `windows/host/I18n.cpp`, `windows/host/Main.cpp`, `windows/host/cli/CliStatus.cpp`, `windows/installer/Installer.cpp`, `windows/panel/Panel.cpp`, `windows/panel/PanelLayout.cpp`
 - 이유: 내 버전과 기반이 된 TailRemote 버전을 함께 보여준다. 내부 식별자와 설정 경로는 바꾸지 않는다.
 - 확인: 화면과 상태 명령에 두 버전이 모두 나온다
 - 구현 참고: 앱 하단에 내 버전, 마우스를 올리거나 누르면 두 버전이 나온다. `windows/CMakeLists.txt`는 `windows/host/custom/custom.cmake`를 불러오기만 한다. 오류 문구와 웹 화면의 TailRemote 이름은 그대로다.
@@ -49,7 +50,7 @@
 ## APP-002 — 원본 자동 업데이트 끔
 
 - 상태: 적용
-- 파일: `windows/host/updater/Updater.cpp`, `windows/panel/PanelDialogs.cpp`
+- 파일: `windows/host/cli/Cli.cpp`, `windows/host/updater/Updater.cpp`, `windows/panel/PanelDialogs.cpp`
 - 이유: 원본의 업데이트가 내 버전을 덮어쓸 수 있다.
 - 확인: 업데이트 확인 요청이 원본 서버로 나가지 않는다
 - 구현 참고: 가상 디스플레이 드라이버를 설치할 때는 드라이버 주소를 확인하려고 원본 서버에 접속한다. 앱 업데이트가 아니므로 그대로 둔다.

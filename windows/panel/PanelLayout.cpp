@@ -438,7 +438,7 @@ void render(bool forceLayout) {
     }
 
     if (!model.directAddresses.empty()) {
-        directAddrIndex = std::clamp(directAddrIndex, 0, int(model.directAddresses.size()) - 1);
+        directAddrIndex = tv::custom::chosenAddressIndex(model.directAddresses); // CUSTOM(WG-002)
         set(DirAddrCombo, model.directAddresses[directAddrIndex].label);
     } else {
         set(DirAddrCombo, L"");

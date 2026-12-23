@@ -18,8 +18,8 @@ inline bool isWireGuardAdapter(const wchar_t* description) {
 // WG-002: 원본의 가장 높은 순위가 0이다.
 inline constexpr int kWireGuardRank = -1;
 
-// WG-002: mDNS는 같은 LAN에서만 찾을 수 있으므로 WireGuard가 첫 번째여도 LAN 주소를 알린다.
-inline std::string mdnsAddress(const std::vector<DirectInterface>& interfaces) {
+// WG-002: mDNS와 이름으로 접속한 기기는 LAN에 있을 가능성이 높으므로 WireGuard가 첫 번째여도 LAN 주소를 쓴다.
+inline std::string lanFirstAddress(const std::vector<DirectInterface>& interfaces) {
     for (const auto& item : interfaces) {
         if (item.label.starts_with("LAN")) return item.address;
     }
@@ -29,6 +29,21 @@ inline std::string mdnsAddress(const std::vector<DirectInterface>& interfaces) {
 // WG-003: Tailscale이 설치돼 있어도 저장된 설정이 없으면 켠다.
 inline DirectConfig parseDirectConfig(JsonVal root) {
     return tv::parseDirectConfig(root, false);
+}
+
+// WG-002: 어댑터가 켜지고 꺼지면 순서가 바뀌므로 고른 주소를 번호가 아니라 이름표로 기억한다.
+inline std::wstring chosenAddressLabel;
+template <typename Address>
+int chosenAddressIndex(const std::vector<Address>& addresses) {
+    for (size_t i = 0; i < addresses.size(); ++i) {
+        if (addresses[i].label == chosenAddressLabel) return int(i);
+    }
+    return 0;
+}
+
+// WG-003: 파일은 있는데 읽지 못하면 사용자가 꺼 둔 연결을 켜지 않도록 끈 상태로 본다.
+inline const char* settingsFallback(bool settingsExist) {
+    return settingsExist ? R"({"directNetwork":{"enabled":false}})" : "{}";
 }
 
 // WG-003: savedTab은 저장된 값이 없으면 nullptr이다.

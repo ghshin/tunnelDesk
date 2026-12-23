@@ -335,7 +335,7 @@ std::string resolveDirectHostIP(const std::string& hostHeader,
             }
         }
     }
-    return active.empty() ? std::string{} : active.front().address;
+    return custom::lanFirstAddress(active); // CUSTOM(WG-002)
 }
 
 std::string resolveDirectHostIP(const std::string& hostHeader, const std::string& clientIP) {

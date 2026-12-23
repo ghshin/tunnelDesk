@@ -36,12 +36,26 @@ int testWireGuardComesFirst() {
     return 0;
 }
 
-int testMdnsKeepsLanAddress() {
+int testNameLookupsKeepLanAddress() {
     const DirectInterface wireGuard{"office", "10.0.0.2", "VPN \xC2\xB7 10.0.0.2"};
     const DirectInterface lan{"Ethernet", "192.168.1.20", "LAN \xC2\xB7 192.168.1.20"};
-    CHECK(custom::mdnsAddress({wireGuard, lan}) == "192.168.1.20");
-    CHECK(custom::mdnsAddress({wireGuard}) == "10.0.0.2");
-    CHECK(custom::mdnsAddress({}).empty());
+    CHECK(custom::lanFirstAddress({wireGuard, lan}) == "192.168.1.20");
+    CHECK(custom::lanFirstAddress({wireGuard}) == "10.0.0.2");
+    CHECK(custom::lanFirstAddress({}).empty());
+    CHECK(resolveDirectHostIP("my-pc:7444", "172.20.5.9", {wireGuard, lan}, {}) == "192.168.1.20");
+    CHECK(resolveDirectHostIP("10.0.0.2:7444", "10.0.0.7", {wireGuard, lan}, {}) == "10.0.0.2");
+    return 0;
+}
+
+int testChosenAddressSurvivesReorder() {
+    struct Address { std::wstring label; };
+    const std::vector<Address> all{{L"VPN"}, {L"LAN"}, {L"Private"}};
+    custom::chosenAddressLabel.clear();
+    CHECK(custom::chosenAddressIndex(all) == 0);
+    custom::chosenAddressLabel = L"LAN";
+    CHECK(custom::chosenAddressIndex(all) == 1);
+    CHECK(custom::chosenAddressIndex(std::vector<Address>{{L"LAN"}, {L"Private"}}) == 0);
+    CHECK(custom::chosenAddressIndex(std::vector<Address>{{L"VPN"}, {L"Private"}}) == 0);
     return 0;
 }
 
@@ -54,6 +68,11 @@ int testDirectNetworkDefault() {
     CHECK(!saved.enabled);
     CHECK(saved.port == 8444);
     CHECK(saved.token == "A3K9M7");
+
+    auto unreadable = JsonDoc::parse(custom::settingsFallback(true));
+    CHECK(!custom::parseDirectConfig(unreadable.root()).enabled);
+    auto missing = JsonDoc::parse(custom::settingsFallback(false));
+    CHECK(custom::parseDirectConfig(missing.root()).enabled);
     return 0;
 }
 
@@ -105,7 +124,7 @@ int testRealAdapters() {
 } // namespace
 
 int main() {
-    for (auto test : {testWireGuardDetection, testWireGuardComesFirst, testMdnsKeepsLanAddress,
+    for (auto test : {testWireGuardDetection, testWireGuardComesFirst, testNameLookupsKeepLanAddress, testChosenAddressSurvivesReorder,
                       testDirectNetworkDefault, testFirstTab, testUpstreamUpdatesAreOff,
                       testNameAndVersions, testRealAdapters}) {
         if (test() != 0) return 1;

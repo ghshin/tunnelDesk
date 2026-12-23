@@ -210,7 +210,7 @@ bool serve(bool test, std::atomic_bool& quitting, void* fixtureWindow, const cha
         }
         if (directOn && directServer && boundDirectPort > 0) {
             auto ifaces = listDirectInterfaces();
-            std::string hostIP = custom::mdnsAddress(ifaces); // CUSTOM(WG-002)
+            std::string hostIP = custom::lanFirstAddress(ifaces); // CUSTOM(WG-002)
             directMdns.start(deviceName(), hostIP, boundDirectPort, "http");
             return;
         }

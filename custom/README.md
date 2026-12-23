@@ -40,7 +40,7 @@ node --test tests/*.test.mjs tests/custom/*.test.mjs
 python scripts/minify-web.py --check
 ```
 
-Windows 앱은 `windows/build.ps1 -Version <원본 버전> -UnitTests -HttpTests`로 빌드한다. `-Version`을 빼면 원본 버전이 2.0.0으로 표시된다. 내 테스트는 `test_tunneldesk`다.
+Windows 앱은 `windows/build.ps1 -Version <원본 버전> -UnitTests -HttpTests`로 빌드한다. `-Version`을 빼면 원본 버전이 2.0.0으로 표시된다. 내 테스트는 `test_tunneldesk`와 `tests/custom/test_i18n_http.py`다.
 
 검사는 파일 단위다. 이미 기록된 파일에 다른 수정을 더하면 잡지 못하므로 수정마다 표시를 직접 남긴다.
 
