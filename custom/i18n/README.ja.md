@@ -19,6 +19,7 @@ TunnelDesk は [TailRemote](https://github.com/LewisOrton/tailremote) をもと�
 - ブラウザー画面の翻訳ファイルを、原作者のサーバーではなく自分のホストから配信する
 - TunnelDesk のバージョンと、もとになった TailRemote のバージョンを両方表示する
 - オリジナルの自動更新を無効にする
+- オリジナルの TailRemote とは別にインストールし、同時に実行できる
 
 ## ドキュメント
 

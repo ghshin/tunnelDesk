@@ -34,13 +34,24 @@
 ## 커밋 전 검사
 
 ```bash
-node --test custom/scripts/check-touchpoints.test.mjs
+node --test custom/scripts/*.test.mjs
 node custom/scripts/check-touchpoints.mjs
 node --test tests/*.test.mjs tests/custom/*.test.mjs
 python scripts/minify-web.py --check
 ```
 
-Windows 앱은 `windows/build.ps1 -Version <원본 버전> -UnitTests -HttpTests`로 빌드한다. `-Version`을 빼면 원본 버전이 2.0.0으로 표시된다. 내 테스트는 `test_tunneldesk`와 `tests/custom/test_i18n_http.py`다.
+## Windows 빌드
+
+```powershell
+pwsh custom/scripts/build-windows.ps1 -Tests
+```
+
+`dist\tunneldesk\output\build-x64\Release\TunnelDesk.exe`가 생긴다. 빌드할 때 소스 복사본에서 이름과 포트를 바꾸므로 원본 TailRemote와 함께 실행할 수 있다([결정 0003](decisions/0003-side-by-side-with-tailremote.md)). 저장소의 소스에는 `TailRemote`라는 이름이 그대로 있는 것이 정상이다. 원본에서 가져온 코드에 `TunnelDesk`로 직접 고쳐 쓰지 않는다.
+
+- 내 테스트는 `test_tunneldesk`와 `tests/custom/test_i18n_http.py`이고, 이름을 바꾼 복사본에서만 통과한다.
+- `windows/build.ps1`을 직접 실행하면 원본 이름과 설정을 쓰는 앱이 만들어지므로 비교할 때만 쓴다.
+
+## 검사 범위
 
 검사는 파일 단위다. 이미 기록된 파일에 다른 수정을 더하면 잡지 못하므로 수정마다 표시를 직접 남긴다.
 

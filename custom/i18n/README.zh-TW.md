@@ -19,6 +19,7 @@ TunnelDesk 是以 [TailRemote](https://github.com/LewisOrton/tailremote) 為基�
 - 瀏覽器介面的翻譯檔由自己的主機提供，不再從原作者的伺服器下載
 - 同時顯示 TunnelDesk 版本及其所依據的 TailRemote 版本
 - 關閉原版的自動更新
+- 可與原版 TailRemote 分別安裝並同時執行
 
 ## 文件
 

@@ -19,6 +19,7 @@ Changes in the first version (0.1.0):
 - Serve the browser viewer's translations from your own host instead of the original author's server
 - Show both the TunnelDesk version and the TailRemote version it is based on
 - Turn off the original auto-update
+- Install and run alongside the original TailRemote
 
 ## Documentation
 

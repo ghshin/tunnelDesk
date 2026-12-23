@@ -19,6 +19,7 @@ TunnelDesk ist ein Remote-Desktop-Projekt auf Basis von [TailRemote](https://git
 - Übersetzungen der Browser-Oberfläche vom eigenen Host statt vom Server des ursprünglichen Autors laden
 - Die TunnelDesk-Version und die zugrunde liegende TailRemote-Version anzeigen
 - Das automatische Update des Originals abschalten
+- Getrennt vom originalen TailRemote installieren und gleichzeitig ausführen
 
 ## Dokumentation
 

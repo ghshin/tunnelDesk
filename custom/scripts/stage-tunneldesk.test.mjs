@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { findLeftovers, i18nVersion, isolate, isolatePath } from './stage-tunneldesk.mjs';
+
+const HOST = 'windows/host/Main.cpp';
+
+test('앱 이름과 명령 이름을 바꾼다', () => {
+  assert.equal(isolate('L"TailRemote.exe", L"tailremote.com"', HOST), 'L"TunnelDesk.exe", L"tunneldesk.com"');
+  assert.equal(isolate('L"Global\\\\TailRemote.Host"', HOST), 'L"Global\\\\TunnelDesk.Host"');
+  assert.equal(isolate('L"TAILREMOTE_PANEL_PORT"', HOST), 'L"TUNNELDESK_PANEL_PORT"');
+  assert.equal(isolate('L"._tailremote._tcp.local"', HOST), 'L"._tunneldesk._tcp.local"');
+});
+
+test('원작자 주소, 저작권, 기기 사이의 통신 규약은 그대로 둔다', () => {
+  for (const text of [
+    'https://tailremote.com/SKILL.md',
+    'https://github.com/LewisOrton/tailremote/releases',
+    '"dl.tailremote.com"',
+    '"TailRemote Contributors (AGPL-3.0)"',
+    'set("service", "tailremote")',
+    'str("service") == "tailremote"',
+    "json.loads(body)['service'],'tailremote'",
+  ]) assert.equal(isolate(text, HOST), text);
+});
+
+test('내부 포트는 주소 안에서도 바꾸고 Tailscale 포트는 그대로 둔다', () => {
+  assert.equal(isolate('serve --https=7443 http://127.0.0.1:17581', HOST), 'serve --https=7443 http://127.0.0.1:17591');
+  assert.equal(isolate('test ? 17582 : 17581', HOST), 'test ? 17592 : 17591');
+  assert.equal(isolate('217581 175810', HOST), '217581 175810');
+});
+
+test('접속 포트는 앱 코드에서만 바꾼다', () => {
+  assert.equal(isolate('kDefaultPort = 7444;', HOST), 'kDefaultPort = 7445;');
+  assert.equal(isolate('http://192.168.1.42:7444/', 'windows/tests/test_miniqr.cpp'), 'http://192.168.1.42:7444/');
+});
+
+test('내 코드와 범위 밖 파일은 바꾸지 않는다', () => {
+  for (const path of ['windows/host/custom/TunnelDesk.h', 'windows/tests/custom/a.cpp', 'tailrtc/src/a.c', 'windows/Packaging/a.ico']) {
+    assert.equal(isolate('TailRemote 17581', path), 'TailRemote 17581');
+  }
+});
+
+test('파일 이름도 바꾼다', () => {
+  assert.equal(isolatePath('windows/Packaging/TailRemote.ico'), 'windows/Packaging/TunnelDesk.ico');
+});
+
+test('빌드 결과에 남은 이름을 두 가지 문자 형식에서 찾는다', () => {
+  const allowed = Buffer.from('TunnelDesk 0.1.0 (TailRemote 2.4.0)\0https://tailremote.com/SKILL.md\0');
+  assert.deepEqual(findLeftovers(allowed), []);
+  assert.equal(findLeftovers(Buffer.from('Software\\TailRemote\0', 'utf16le')).length, 1);
+  assert.equal(findLeftovers(Buffer.from('x\0http://127.0.0.1:17581\0')).length, 1);
+});
+
+test('번역 버전은 언어 순서와 키 순서를 고정해 계산한다', () => {
+  const packs = (order) => () => Object.fromEntries(order.map((key) => [key, key]));
+  assert.equal(i18nVersion(packs(['a', 'b'])), i18nVersion(packs(['b', 'a'])));
+  assert.match(i18nVersion(packs(['a'])), /^[0-9a-f]{12}$/);
+});

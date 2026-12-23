@@ -968,7 +968,7 @@ std::wstring tr(std::string_view lang, Key key) {
     if (k >= kKeyCount) return {};
     std::string_view s = lookupBlob(kBlobs[idx], k);
     if (s.empty() && idx != 0) s = lookupBlob(kBlobs[0], k);
-    return format(toWide(s), L"TailRemote", L"TunnelDesk"); // CUSTOM(APP-001)
+    return toWide(s);
 }
 
 std::wstring format(std::wstring tmpl, std::wstring_view token, std::wstring_view value) {

@@ -19,6 +19,7 @@ Cambios de la primera versión (0.1.0):
 - Servir las traducciones de la interfaz web desde tu propio equipo en lugar del servidor del autor original
 - Mostrar la versión de TunnelDesk y la versión de TailRemote en la que se basa
 - Desactivar la actualización automática original
+- Instalarse por separado del TailRemote original y ejecutarse a la vez
 
 ## Documentación
 
