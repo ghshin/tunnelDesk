@@ -19,6 +19,13 @@ const TEXT_EXTENSIONS = new Set([
   '.c', '.cpp', '.h', '.in', '.rc', '.manifest', '.txt', '.ps1', '.py', '.js', '.html', '.css', '.json', '.webmanifest',
   '.swift', '.sh', '.plist', '.m',
 ]);
+// 원본의 그림 파일은 그대로 두고 복사본에서만 내 아이콘으로 바꾼다. custom/scripts/make-icons.py로 만든다.
+export const ICONS = {
+  'windows/Packaging/TunnelDesk.ico': 'custom/assets/icon.ico',
+  'macos/Packaging/TunnelDesk.icns': 'custom/assets/icon.icns',
+  'web/icon.svg': 'custom/assets/icon.svg',
+  'web/icon-180.png': 'custom/assets/icon-180.png',
+};
 const MANIFEST_NAME = '.tunneldesk-stage.json';
 
 // 원작자 주소, 저작권, 다른 기기가 확인하는 서비스 이름은 바꾸지 않는다.
@@ -132,6 +139,10 @@ function stage(repository, target) {
     if (path.endsWith('.sh')) executables.push(isolatePath(path));
     return [isolatePath(path), changed ? Buffer.from(isolate(original.toString('utf8'), path)) : original];
   }));
+  for (const [path, icon] of Object.entries(ICONS)) {
+    if (!contents.has(path)) throw new Error(`원본의 아이콘 위치가 바뀌었습니다: ${path}`);
+    contents.set(path, readFileSync(join(repository, icon)));
+  }
   const version = i18nVersion((locale) => JSON.parse(contents.get(`web/i18n/${locale}.json`).toString('utf8')));
   const i18nSource = contents.get('web/i18n.js').toString('utf8');
   const versionPattern = /(I18N_VERSION = ')[0-9a-f]+(')/;

@@ -88,7 +88,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let loginLaunch = headlessLaunch || NSAppleEventManager.shared().currentAppleEvent?
             .paramDescriptor(forKeyword: AEKeyword(keyAEPropData))?.enumCodeValue == AEKeyword(keyAELaunchedAsLogInItem)
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        statusItem.button?.image = Self.makeStatusBarIcon()
+        statusItem.button?.image = StatusBarIcon.make() // CUSTOM(APP-005)
         statusItem.button?.toolTip = "TailRemote"
         let menu = NSMenu()
         menu.delegate = self

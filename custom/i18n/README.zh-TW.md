@@ -1,3 +1,5 @@
+<img src="../assets/icon.svg" width="96" height="96" alt="TunnelDesk" />
+
 # TunnelDesk
 
 [한국어](../../.github/README.md) · [English](README.en.md) · [简体中文](README.zh-CN.md) · **繁體中文** · [日本語](README.ja.md) · [Deutsch](README.de.md) · [Français](README.fr.md) · [Español](README.es.md) · [Português](README.pt.md)
