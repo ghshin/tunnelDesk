@@ -13,8 +13,8 @@ for argument in "$@"; do
   esac
 done
 
-for tool in node git python3 swift; do
-  command -v "$tool" >/dev/null || { echo "$tool이(가) 필요합니다." >&2; exit 2; }
+for tool in node git python3 swift cmake; do
+  command -v "$tool" >/dev/null || { echo "필요한 도구가 없습니다: ${tool}" >&2; exit 2; }
 done
 
 repository=$(cd "$(dirname "$0")/../.." && pwd)
@@ -35,11 +35,14 @@ if [[ "$run_tests" == 1 ]]; then
     --disable-automatic-resolution --filter HostHTTPServerTests
 fi
 
+verify() { node "$repository/custom/scripts/stage-tunneldesk.mjs" --verify "$1/Contents/MacOS/TunnelDesk"; }
+
 "$source_copy/macos/build.sh"
-node "$repository/custom/scripts/stage-tunneldesk.mjs" --verify \
-  "$source_copy/macos/.build/TunnelDesk.app/Contents/MacOS/TunnelDesk"
+verify "$source_copy/macos/.build/TunnelDesk.app"
 
 if [[ "$install" == 1 ]]; then
+  # install.sh가 앱을 다시 만들므로 설치된 파일도 검사한다.
   "$source_copy/macos/install.sh"
+  verify "$HOME/Applications/TunnelDesk.app"
   echo "실행: open ~/Applications/TunnelDesk.app"
 fi

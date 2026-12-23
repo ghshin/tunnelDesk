@@ -429,7 +429,8 @@ enum SettingsStore {
                 return DirectNetworkConfig(enabled: enabled, port: port, token: token)
             }
         }
-        return DirectNetworkConfig(enabled: !tailscaleInstalled())
+        // CUSTOM(WG-003): a damaged entry stays off instead of falling back to the default.
+        return DirectNetworkConfig(enabled: root["directNetwork"] == nil && !tailscaleInstalled())
     }
 
     static func saveDirectNetwork(_ config: DirectNetworkConfig, to url: URL = defaultURL) throws {

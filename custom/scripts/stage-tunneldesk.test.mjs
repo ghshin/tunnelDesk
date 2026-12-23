@@ -40,6 +40,13 @@ test('내 코드와 범위 밖 파일은 바꾸지 않는다', () => {
   }
 });
 
+test('설정을 함께 쓰게 만드는 환경 변수 이름을 바꾼다', () => {
+  const path = 'macos/Sources/TailRemote/DirectNetwork.swift';
+  assert.equal(isolate('["TAILREMOTE_SETTINGS_PATH"]', path), '["TUNNELDESK_SETTINGS_PATH"]');
+  assert.equal(isolate('["TAILREMOTE_ALLOW_SW_ENCODER"]', path), '["TUNNELDESK_ALLOW_SW_ENCODER"]');
+  assert.equal(isolate('#if TAILREMOTE_RELEASE_APP', path), '#if TAILREMOTE_RELEASE_APP');
+});
+
 test('macOS 앱은 원작자의 도메인을 쓰지 않고 서비스 이름은 유지한다', () => {
   const path = 'macos/Sources/TailRemote/CLI.swift';
   assert.equal(isolate('"com.reddawn.tailremote.daemon"', path), '"io.github.ghshin.tunneldesk.daemon"');
@@ -72,10 +79,11 @@ test('원본의 코드 모양이 바뀌어 규칙이 빗나가면 알린다', ()
     ['windows/host/HostRoutes.cpp', 'set("service", "tailremote")'],
     ['windows/host/Peer.cpp', '"tailremote" "tailremote"'],
     ['macos/Sources/TunnelDesk/HostControllerRoutes.swift', '"service": "tailremote"'],
+    ['macos/Sources/VirtualDisplay/TVVirtualMonitor.m', isolate('serialNum = 1;', 'macos/Sources/VirtualDisplay/TVVirtualMonitor.m')],
     ['macos/Sources/TunnelDesk/PeerDiscovery.swift', '"tailremote" "tailremote"'],
   ];
   assert.deepEqual(findStageProblems(new Map(normal)), []);
-  assert.equal(findStageProblems(new Map(normal.slice(0, 3))).length, 1);
+  assert.equal(findStageProblems(new Map(normal.slice(0, 4))).length, 1);
   assert.equal(findStageProblems(new Map([...normal, ['shared/a.h', 'port = 17583']])).length, 1);
   assert.equal(findStageProblems(new Map([...normal, ['shared/a.h', 'port = 7444']])).length, 1);
   assert.deepEqual(findStageProblems(new Map([...normal, ['windows/tests/a.cpp', ':7444/']])), []);

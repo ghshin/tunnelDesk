@@ -45,6 +45,11 @@ final class CustomRulesTests: XCTestCase {
         try SettingsStore.saveDirectNetwork(DirectNetworkConfig(enabled: false, port: 8444, token: "A3K9M7"), to: file)
         XCTAssertFalse(SettingsStore.loadDirectNetwork(from: file).enabled)
 
+        for damaged in ["{\"directNetwork\":{\"enabled\":\"no\"}}", "{\"directNetwork\":null}"] {
+            try Data(damaged.utf8).write(to: file)
+            XCTAssertFalse(SettingsStore.loadDirectNetwork(from: file).enabled)
+        }
+
         // 깨진 파일에 다른 항목을 저장한 뒤 다시 읽어도 꺼져 있어야 한다.
         try Data("{broken".utf8).write(to: file)
         XCTAssertFalse(SettingsStore.loadDirectNetwork(from: file).enabled)

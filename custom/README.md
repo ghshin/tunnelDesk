@@ -61,14 +61,18 @@ pwsh custom/scripts/build-windows.ps1 -Tests
 
 ## macOS 빌드
 
-macOS 13 이상의 Apple Silicon Mac에 Xcode Command Line Tools(Swift 5.10 이상)와 Node.js가 필요하다.
+macOS 13 이상의 Apple Silicon Mac에 Xcode Command Line Tools(Swift 5.10 이상), Node.js, CMake가 필요하다.
 
 ```bash
-custom/scripts/build-macos.sh --tests
+custom/scripts/build-macos.sh
 open ~/Applications/TunnelDesk.app
 ```
 
 `~/Applications/TunnelDesk.app`과 `tunneldesk` 명령이 설치된다. 화면 기록과 손쉬운 사용 권한은 원본과 별도로 허용해야 한다. 개발자 인증서 없이 빌드하면 다시 빌드할 때마다 권한을 새로 허용해야 할 수 있다.
+
+- 다시 설치하기 전에 `tunneldesk stop`으로 실행 중인 앱을 끝낸다.
+- `--tests`는 Command Line Tools가 아닌 전체 Xcode가 필요하다. 원본 테스트는 로컬 네트워크와 화면을 쓰므로 SSH로 실행하면 실패할 수 있고, 실패하면 빌드하지 않는다.
+- `--no-install`은 앱을 만들기만 하고 설치하지 않는다.
 
 ## GitHub Actions
 

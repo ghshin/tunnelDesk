@@ -32,12 +32,16 @@ const KEPT_NAMES = [
   '"service": "tailremote"',
   String.raw`\["service"\] as\? String == "tailremote"`,
 ];
-const NAME_PATTERN = new RegExp(`${KEPT_NAMES.join('|')}|com\\.reddawn\\.tailremote|TAILREMOTE_PANEL_PORT|TailRemote|tailremote`, 'g');
+const NAME_PATTERN = new RegExp(`${KEPT_NAMES.join('|')}|com\\.reddawn\\.tailremote|TAILREMOTE_(?:PANEL_PORT|SETTINGS_PATH|ALLOW_SW_ENCODER)|TailRemote|tailremote`, 'g');
 // 원작자의 도메인 대신 내 GitHub 계정으로 macOS 앱을 구분한다.
 const NEW_NAMES = {
   'com.reddawn.tailremote': 'io.github.ghshin.tunneldesk',
-  TailRemote: 'TunnelDesk', tailremote: 'tunneldesk', TAILREMOTE_PANEL_PORT: 'TUNNELDESK_PANEL_PORT',
+  TailRemote: 'TunnelDesk', tailremote: 'tunneldesk',
+  TAILREMOTE_PANEL_PORT: 'TUNNELDESK_PANEL_PORT',
+  TAILREMOTE_SETTINGS_PATH: 'TUNNELDESK_SETTINGS_PATH',
+  TAILREMOTE_ALLOW_SW_ENCODER: 'TUNNELDESK_ALLOW_SW_ENCODER',
 };
+const MAC_DISPLAY_SOURCE = 'macos/Sources/VirtualDisplay/TVVirtualMonitor.m';
 const LOCAL_PORTS = { 17581: '17591', 17582: '17592' };
 
 const rename = (text) => text.replace(NAME_PATTERN, (match) => NEW_NAMES[match] ?? match);
@@ -50,6 +54,8 @@ export const isolatePath = (path) => (startsWithAny(path, RENAMED_ROOTS) ? renam
 export function isolate(text, path) {
   if (!isRenamed(path) || !TEXT_EXTENSIONS.has(extname(path))) return text;
   const withLocalPorts = rename(text).replace(/(?<!\d)1758[12](?!\d)/g, (port) => LOCAL_PORTS[port]);
+  // macOS가 두 앱의 가상 디스플레이를 같은 모니터로 보지 않도록 일련번호를 다르게 한다.
+  if (path === MAC_DISPLAY_SOURCE) return withLocalPorts.replace('serialNum = 1;', 'serialNum = 2;');
   return startsWithAny(path, DIRECT_PORT_ROOTS)
     ? withLocalPorts.replace(/(?<!\d)7444(?!\d)/g, '7445')
     : withLocalPorts;
@@ -89,6 +95,9 @@ export function findStageProblems(contents) {
     const found = (contents.get(path) ?? '').match(/"tailremote"/g)?.length ?? 0;
     return found === expected ? [] : [`${path}: 서비스 이름 "tailremote"가 ${expected}개여야 하는데 ${found}개입니다.`];
   });
+  if (!(contents.get(MAC_DISPLAY_SOURCE) ?? '').includes('serialNum = 2;')) {
+    problems.push(`${MAC_DISPLAY_SOURCE}: 가상 디스플레이의 일련번호를 바꾸지 못했습니다.`);
+  }
   for (const [path, text] of contents) {
     if (/\/custom\//i.test(path) || !/^(windows|macos|web|shared|tailrtc\/src)\//.test(path)) continue;
     if (/(?<!\d)1758\d(?!\d)/.test(text)) problems.push(`${path}: 원본의 내부 포트(1758x)가 남았습니다.`);
