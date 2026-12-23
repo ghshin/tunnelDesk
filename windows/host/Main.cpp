@@ -12,6 +12,7 @@
 #include "updater/Updater.h"
 #include "VirtualDisplay.h"
 #include "WinFs.h"
+#include "custom/PanelWindow.h" // CUSTOM(APP-004)
 #include <windows.h>
 #include "HttpClient.h"
 #include <objbase.h>
@@ -265,6 +266,7 @@ LRESULT CALLBACK messages(HWND window, UINT msg, WPARAM w, LPARAM l) {
                                   cachedUpdate.state == "installing";
             panel(inFlight ? nullptr : L"--check-updates");
         }
+        if (choice == 2) tv::custom::closePanelWindow(L"TailRemote.NativePanel"); // CUSTOM(APP-004)
         if (choice == 2 && IsWindow(window)) DestroyWindow(window);
         return 0;
     }
