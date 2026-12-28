@@ -100,6 +100,8 @@ open ~/Applications/TunnelDesk.app
 ## 새로 클론했을 때
 
 ```bash
+git config user.name "COCORO"
+git config user.email "44148882+ghshin@users.noreply.github.com"
 git config rerere.enabled true
 git config core.autocrlf false
 git remote add upstream https://github.com/LewisOrton/tailremote.git
