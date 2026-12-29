@@ -1,7 +1,7 @@
 #requires -Version 7
 # TunnelDesk.exe를 만든다. 원본 이름으로 빌드하려면 windows/build.ps1을 쓴다.
 # 사용법: pwsh custom/scripts/build-windows.ps1 [-Tests] [-Package]
-#   -Package: 설치 파일까지 만든다. Python 3이나 uv가 필요하다.
+#   -Package: 설치 파일까지 만든다. 두 옵션 모두 Python 3이나 uv가 필요하다.
 [CmdletBinding()]
 param([switch]$Tests, [switch]$Package)
 $ErrorActionPreference = 'Stop'
@@ -21,6 +21,20 @@ $release = Select-String -LiteralPath "$repository/CHANGELOG.md" -Pattern '^## v
 if (-not $release) { throw 'CHANGELOG.md에서 원본 버전을 찾지 못했습니다.' }
 $upstreamVersion = $release.Matches[0].Groups[1].Value
 
+if ($Tests -or $Package) {
+  # 원본의 테스트와 포장 스크립트에 필요한 Python 패키지를 PC의 Python과 나눠 설치한다.
+  # Windows에 기본으로 있는 python은 스토어를 여는 빈 껍데기일 수 있어 uv가 있으면 uv의 Python을 쓴다.
+  $venv = Join-Path $repository 'dist\tunneldesk\python'
+  if (-not (Test-Path "$venv\Scripts\python.exe")) {
+    if (Get-Command uv -ErrorAction SilentlyContinue) { uv venv --quiet --seed --python 3 $venv } else { python -m venv $venv }
+    if ($LASTEXITCODE -ne 0) { throw 'Python 환경을 만들지 못했습니다. Python 3이나 uv를 설치하세요.' }
+  }
+  & "$venv\Scripts\python.exe" -m pip install --quiet --disable-pip-version-check -r "$repository/windows/requirements-release.txt"
+  if ($LASTEXITCODE -ne 0) { throw 'Python 패키지를 설치하지 못했습니다.' }
+  $env:VIRTUAL_ENV = $venv # CMake가 이 Python을 찾게 한다
+  $env:PATH = "$venv\Scripts;$env:PATH"
+}
+
 node "$PSScriptRoot/stage-tunneldesk.mjs" $source
 if ($LASTEXITCODE -ne 0) { throw '소스 복사에 실패했습니다.' }
 & "$source/windows/build.ps1" -Version $upstreamVersion -Cache $output -UnitTests:$Tests -HttpTests:$Tests | Out-Host
@@ -29,7 +43,9 @@ node "$PSScriptRoot/stage-tunneldesk.mjs" --verify "$release\TunnelDesk.exe" "$r
 if ($LASTEXITCODE -ne 0) { throw '원본 이름이 남아 있어 함께 실행할 수 없습니다.' }
 
 if ($Tests) {
-  ctest --test-dir "$output/build-x64" -C Release -j 4 --output-on-failure -E '^test_direct_network$' | Out-Host
+  # test_peer_discovery는 시험용 인증서를 Windows의 신뢰 목록에 넣으므로 GitHub Actions에서만 실행한다.
+  $excluded = $env:GITHUB_ACTIONS -eq 'true' ? '^test_direct_network$' : '^(test_direct_network|test_peer_discovery)$'
+  ctest --test-dir "$output/build-x64" -C Release -j 4 --output-on-failure -E $excluded | Out-Host
   if ($LASTEXITCODE -ne 0) { throw 'Windows 단위 테스트에 실패했습니다.' }
   # 원본에서도 실패하는 테스트라 결과만 보여준다. custom/upstream/의 기준 결과와 비교한다.
   ctest --test-dir "$output/build-x64" -C Release --output-on-failure -R '^test_direct_network$' | Out-Host
@@ -38,11 +54,6 @@ if ($Tests) {
 }
 
 if ($Package) {
-  # Windows에 기본으로 있는 python은 스토어를 여는 빈 껍데기일 수 있어 uv의 Python을 먼저 찾게 한다.
-  if (Get-Command uv -ErrorAction SilentlyContinue) {
-    $python = uv python find 3
-    if ($LASTEXITCODE -eq 0) { $env:PATH = "$(Split-Path $python);$env:PATH" }
-  }
   $packages = Join-Path $repository 'dist\tunneldesk\package'
   & "$source/windows/release.ps1" -SkipBuild -Version $upstreamVersion -Cache $output -OutputDir $packages | Out-Host
   # 원본 스크립트는 실행 파일에 적힌 원본 버전으로 이름을 짓는다. 배포할 때는 내 버전을 쓴다.
