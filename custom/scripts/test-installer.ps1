@@ -13,7 +13,12 @@ $shortcut = "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\TunnelDesk.l
 $timeoutMs = 180000
 
 function Assert-That([bool]$Condition, [string]$Message) {
-  if (-not $Condition) { throw "실패: $Message" }
+  if (-not $Condition) {
+    $left = (Get-ChildItem -Recurse -Name $installDir -ErrorAction SilentlyContinue) -join ', '
+    # 로그인하지 않아도 보이는 곳은 주석(annotation)뿐이다.
+    Write-Host "::error title=설치 시험 실패::$Message (설치 폴더에 있는 파일: $left)"
+    throw "실패: $Message"
+  }
   Write-Host "통과: $Message"
 }
 

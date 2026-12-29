@@ -654,7 +654,8 @@ bool performUninstall(std::wstring &errOut, uint32_t *codeOut) {
         si.cb = sizeof(si);
         PROCESS_INFORMATION pi{};
         if (CreateProcessW(psExe.c_str(), cleanup.commandLine.data(), nullptr, nullptr, FALSE,
-                           DETACHED_PROCESS | CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT,
+                           // CUSTOM(APP-007): DETACHED_PROCESS로 시작한 PowerShell은 아무것도 지우지 않고 끝난다.
+                           CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT,
                            cleanup.environmentBlock.data(), nullptr, &si, &pi)) {
             CloseHandle(pi.hThread);
             CloseHandle(pi.hProcess);
