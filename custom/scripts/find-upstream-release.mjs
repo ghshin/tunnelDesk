@@ -5,8 +5,8 @@ import { pathToFileURL } from 'node:url';
 
 const UPSTREAM_REPOSITORY = 'LewisOrton/tailremote';
 const WAIT_MS = 3 * 24 * 60 * 60 * 1000;
-const TAG_PATTERN = /^v(\d+)\.(\d+)\.(\d+)$/;
-const SECURITY_PATTERN = /CVE-\d|GHSA-|vulnerab|security (?:hardening|fix|patch|update|issue)/i;
+export const TAG_PATTERN = /^v(\d+)\.(\d+)\.(\d+)$/;
+export const SECURITY_PATTERN = /CVE-\d|GHSA-|vulnerab|security (?:hardening|fix|patch|update|issue)/i;
 
 export const issueTitle = (tag, isSecurity = false) => `원본 ${tag} 병합 검토${isSecurity ? ' (보안)' : ''}`;
 
@@ -16,7 +16,7 @@ export function readBaseVersion(changelog) {
   return version;
 }
 
-function compareTags(left, right) {
+export function compareTags(left, right) {
   const [a, b] = [left, right].map((tag) => tag.match(TAG_PATTERN).slice(1).map(Number));
   return a[0] - b[0] || a[1] - b[1] || a[2] - b[2];
 }
@@ -39,7 +39,7 @@ export function chooseRelease({ releases, baseVersion, reportedTitles, now }) {
   return waited && !isReported(waited) && !isReported(waited, true) ? { tag: waited, title: issueTitle(waited) } : null;
 }
 
-async function getJson(path) {
+export async function getJson(path) {
   const response = await fetch(`https://api.github.com/${path}`, {
     headers: { authorization: `Bearer ${process.env.GH_TOKEN}`, accept: 'application/vnd.github+json' },
   });
