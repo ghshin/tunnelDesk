@@ -1,0 +1,38 @@
+# 참고 저장소(tailnet-desk)의 새 릴리스를 일주일에 한 번 확인해 이슈 하나로 알린다.
+# 코드는 받거나 병합하지 않는다. 검토 결과는 사람이 custom/references/ideas.md에 적는다.
+name: Reference Watch
+
+on:
+  schedule:
+    - cron: '37 0 * * 1' # 한국 시간 월요일 오전 9시 37분
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: reference-watch
+
+jobs:
+  watch:
+    name: 새 릴리스 확인
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPORT_FILE: ${{ github.workspace }}/reference-report.md
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - id: find
+        run: node custom/scripts/find-reference-updates.mjs
+      - name: 이슈로 알리기
+        if: steps.find.outputs.title
+        env:
+          GH_REPO: ${{ github.repository }}
+          TITLE: ${{ steps.find.outputs.title }}
+        run: gh issue create --title "$TITLE" --body-file "$REPORT_FILE"

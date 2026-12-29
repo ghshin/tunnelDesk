@@ -7,7 +7,7 @@
 | 저장소 | 역할 | 반영 방식 |
 |---|---|---|
 | `LewisOrton/tailremote` | 코어 | 릴리스 태그를 3일 뒤 `git merge`. 보안 수정은 즉시 |
-| `kstost/cokactail`, `kstost/cokactail-viewer` | 아이디어 참고 | 병합하지 않음. [references/ideas.md](references/ideas.md)에 검토 결과만 기록 |
+| `kstost/cokactail`, `kstost/cokactail-viewer`, `shrimpdev-win/tailnet-desk` | 아이디어 참고 | 병합하지 않음. [references/ideas.md](references/ideas.md)에 검토 결과만 기록 |
 
 ## 브랜치
 
@@ -80,8 +80,11 @@ open ~/Applications/TunnelDesk.app
 |---|---|---|
 | `TunnelDesk Build` | `main`, `feat/**`, `sync/**`에 푸시할 때 | Windows와 macOS에서 빌드하고 테스트한다 |
 | `Upstream Sync` | 매일 오전 9시 17분(한국 시간), 직접 실행 | 원본의 새 릴리스를 병합해 보고 결과를 이슈로 남긴다 |
+| `Reference Watch` | 매주 월요일 오전 9시 37분(한국 시간), 직접 실행 | tailnet-desk의 새 릴리스 설명을 모아 이슈로 남긴다. 코드는 가져오지 않는다 |
 
 `Upstream Sync`는 릴리스가 나온 지 3일이 지나면 시험한다. 릴리스 설명에 보안 수정이 있으면 기다리지 않고 이슈 제목에 `(보안)`을 붙인다. 한 버전은 한 번만 보고하며, 다시 시험하려면 태그를 입력해 직접 실행한다. 저장소에는 쓰지 않으므로 `main` 반영은 아래 병합 절차로 사람이 한다.
+
+`Reference Watch`는 `custom/references/ideas.md`에 적힌 버전 이후만 알리고, 알린 릴리스는 다시 알리지 않는다. 이미 알린 릴리스에 뒤늦게 추가된 내용은 놓칠 수 있다.
 
 처음 켤 때는 다음 순서를 지킨다. 원본의 워크플로를 먼저 꺼야 원본 이름으로 된 빌드가 실행되지 않는다.
 
