@@ -11,7 +11,7 @@ TunnelDesk 是基于 [TailRemote](https://github.com/LewisOrton/tailremote) 的�
 
 ## 当前状态
 
-**开发中。** 基于 TailRemote v2.4.0 的 Windows 和 macOS 代码已包含下列改动。目前没有可下载的安装包。如需立即使用，请选择[原版 TailRemote](https://github.com/LewisOrton/tailremote)。
+首个版本 0.1.0 基于 TailRemote v2.5.1。**Windows 安装程序可从 [Releases](https://github.com/ghshin/tunnelDesk/releases) 下载。** 安装程序没有代码签名，可能会出现“Windows 已保护你的电脑”提示。macOS 没有安装程序，需要[自行构建](../README.md#macos-빌드)（说明为韩语）。
 
 首个版本（0.1.0）的改动：
 
