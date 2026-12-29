@@ -10,13 +10,13 @@ import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const STAGED_PATHS = [
-  'windows', 'macos', 'web', 'shared', 'tailrtc', 'scripts', 'tests/windows', 'tests/custom',
+  'windows', 'macos', 'web', 'shared', 'tailrtc', 'scripts', 'tests/windows', 'tests/media', 'tests/custom',
   'custom/version.json', 'LICENSE', 'THIRD_PARTY_LICENSES.md', 'CHANGELOG.md',
 ];
 const RENAMED_ROOTS = ['windows/', 'macos/', 'web/', 'tests/windows/'];
 const DIRECT_PORT_ROOTS = ['windows/host/', 'windows/panel/', 'macos/Sources/', 'web/'];
 const TEXT_EXTENSIONS = new Set([
-  '.c', '.cpp', '.h', '.in', '.rc', '.manifest', '.txt', '.ps1', '.py', '.js', '.html', '.css', '.json', '.webmanifest',
+  '.c', '.cpp', '.h', '.inc', '.in', '.rc', '.manifest', '.txt', '.ps1', '.py', '.js', '.html', '.css', '.json', '.webmanifest',
   '.swift', '.sh', '.plist', '.m',
 ]);
 // 원본의 그림 파일은 그대로 두고 복사본에서만 내 아이콘으로 바꾼다. custom/scripts/make-icons.py로 만든다.
@@ -37,6 +37,7 @@ const KEPT_NAMES = [
   String.raw`"service"\) == "tailremote"`,
   String.raw`\['service'\], *'tailremote'`,
   '"service": "tailremote"',
+  "'service': 'tailremote'",
   String.raw`\["service"\] as\? String == "tailremote"`,
 ];
 const NAME_PATTERN = new RegExp(`${KEPT_NAMES.join('|')}|com\\.reddawn\\.tailremote|TAILREMOTE_(?:PANEL_PORT|SETTINGS_PATH|ALLOW_SW_ENCODER)|TailRemote|tailremote`, 'g');
@@ -93,7 +94,7 @@ export function findLeftovers(binary) {
 
 // 원본의 코드 모양이 바뀌면 변환 규칙이 조용히 빗나가므로, 빌드 전에 멈춰 사람이 확인하게 한다.
 const EXPECTED_SERVICE_NAMES = {
-  'windows/host/HostRoutes.cpp': 1, 'windows/host/Peer.cpp': 2,
+  'windows/host/HostRoutes.cpp': 1, 'windows/host/Peer.cpp': 1,
   'macos/Sources/TunnelDesk/HostControllerRoutes.swift': 1,
   'macos/Sources/TunnelDesk/PeerDiscovery.swift': 2,
 };

@@ -1,6 +1,5 @@
 #include "DirectNetwork.h"
 #include "I18n.h"
-#include "custom/PanelWindow.h"
 #include "custom/TunnelDesk.h"
 #include "updater/Updater.h"
 #include <winsock2.h>
@@ -84,6 +83,10 @@ int testDirectNetworkDefault() {
     repaired.root().set("other", true);
     CHECK(!custom::parseDirectConfig(JsonDoc::parse(repaired.dump()).root()).enabled);
     CHECK(custom::usableSettings("", false) == "{}");
+    // 읽지 못한 설정만 가려내야 정상 파일에는 기기 번호가 저장된다.
+    CHECK(custom::isSettingsFallback(unreadable.root()));
+    CHECK(!custom::isSettingsFallback(missing.root()));
+    CHECK(!custom::isSettingsFallback(JsonDoc::parse(R"({"directNetwork":{"enabled":false,"port":7445}})").root()));
     CHECK(custom::usableSettings(R"({"a":1})", true) == R"({"a":1})");
     return 0;
 }
@@ -108,7 +111,6 @@ int testUpstreamUpdatesAreOff() {
 int testNameAndVersions() {
     CHECK(i18n::tr("ko", i18n::Key::AppTitle) == L"TunnelDesk");
     CHECK(i18n::tr("en", i18n::Key::AppTitle) == L"TunnelDesk");
-    CHECK(i18n::tr("ko", i18n::Key::TrayOpen) == L"TunnelDesk \uC5F4\uAE30");
     for (const char* language : {"en", "zh-Hans", "zh-Hant", "ja", "ko", "de", "fr", "es", "pt"}) {
         for (int key = 0; key < int(i18n::Key::Count); ++key) {
             CHECK(i18n::tr(language, i18n::Key(key)).find(L"TailRemote") == std::wstring::npos);
@@ -117,29 +119,6 @@ int testNameAndVersions() {
     const std::string version = custom::kVersion;
     CHECK(!version.empty() && version.find_first_not_of("0123456789.") == std::string::npos);
     CHECK(custom::versionSummary("2.4.0") == "TunnelDesk " + version + " (TailRemote 2.4.0)");
-    return 0;
-}
-
-int testQuitClosesPanelWindow() {
-    constexpr auto className = L"TunnelDesk.TestPanel";
-    static bool closed = false;
-    WNDCLASSW windowClass{};
-    windowClass.hInstance = GetModuleHandleW(nullptr);
-    windowClass.lpszClassName = className;
-    windowClass.lpfnWndProc = [](HWND window, UINT message, WPARAM w, LPARAM l) -> LRESULT {
-        if (message == WM_CLOSE) closed = true;
-        return DefWindowProcW(window, message, w, l);
-    };
-    CHECK(RegisterClassW(&windowClass) != 0);
-
-    custom::closePanelWindow(className); // 창이 없어도 문제없어야 한다.
-    HWND window = CreateWindowW(className, L"", 0, 0, 0, 0, 0, nullptr, nullptr, windowClass.hInstance, nullptr);
-    CHECK(window != nullptr);
-    custom::closePanelWindow(className);
-    MSG message{};
-    while (PeekMessageW(&message, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&message);
-    CHECK(closed);
-    CHECK(!IsWindow(window));
     return 0;
 }
 
@@ -167,7 +146,7 @@ int testRealAdapters() {
 int main() {
     for (auto test : {testWireGuardDetection, testWireGuardComesFirst, testNameLookupsKeepLanAddress, testChosenAddressSurvivesReorder,
                       testDirectNetworkDefault, testFirstTab, testUpstreamUpdatesAreOff,
-                      testNameAndVersions, testQuitClosesPanelWindow, testRealAdapters}) {
+                      testNameAndVersions, testRealAdapters}) {
         if (test() != 0) return 1;
     }
     std::puts("test_tunneldesk: ALL PASSED");

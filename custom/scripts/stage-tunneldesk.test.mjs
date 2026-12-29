@@ -12,6 +12,10 @@ test('앱 이름과 명령 이름을 바꾼다', () => {
   assert.equal(isolate('L"._tailremote._tcp.local"', HOST), 'L"._tunneldesk._tcp.local"');
 });
 
+test('따로 나뉜 번역 파일도 바꾼다', () => {
+  assert.equal(isolate('"TailRemote 17581"', 'windows/host/I18nLocales.inc'), '"TunnelDesk 17591"');
+});
+
 test('원작자 주소, 저작권, 기기 사이의 통신 규약은 그대로 둔다', () => {
   for (const text of [
     'https://tailremote.com/SKILL.md',
@@ -21,6 +25,7 @@ test('원작자 주소, 저작권, 기기 사이의 통신 규약은 그대로 �
     'set("service", "tailremote")',
     'str("service") == "tailremote"',
     "json.loads(body)['service'],'tailremote'",
+    "'service': 'tailremote',",
   ]) assert.equal(isolate(text, HOST), text);
 });
 
@@ -78,7 +83,7 @@ test('주소 바로 뒤에 붙은 문장의 이름은 바꾼다', () => {
 test('원본의 코드 모양이 바뀌어 규칙이 빗나가면 알린다', () => {
   const normal = [
     ['windows/host/HostRoutes.cpp', 'set("service", "tailremote")'],
-    ['windows/host/Peer.cpp', '"tailremote" "tailremote"'],
+    ['windows/host/Peer.cpp', '"tailremote"'],
     ['macos/Sources/TunnelDesk/HostControllerRoutes.swift', '"service": "tailremote"'],
     ['macos/Sources/VirtualDisplay/TVVirtualMonitor.m', isolate('serialNum = 1;', 'macos/Sources/VirtualDisplay/TVVirtualMonitor.m')],
     ['macos/Sources/TunnelDesk/PeerDiscovery.swift', '"tailremote" "tailremote"'],
