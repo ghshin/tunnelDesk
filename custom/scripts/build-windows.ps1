@@ -1,8 +1,9 @@
 #requires -Version 7
 # TunnelDesk.exe를 만든다. 원본 이름으로 빌드하려면 windows/build.ps1을 쓴다.
-# 사용법: pwsh custom/scripts/build-windows.ps1 [-Tests]
+# 사용법: pwsh custom/scripts/build-windows.ps1 [-Tests] [-Package]
+#   -Package: 설치 파일까지 만든다. Python 3이나 uv가 필요하다.
 [CmdletBinding()]
-param([switch]$Tests)
+param([switch]$Tests, [switch]$Package)
 $ErrorActionPreference = 'Stop'
 $repository = Resolve-Path "$PSScriptRoot/../.."
 # MSBuild는 AppData 안에 있는 헤더의 변경을 추적하지 않아 옛 코드가 섞인다. 그래서 .gitignore된 폴더에 둔다.
@@ -34,5 +35,21 @@ if ($Tests) {
   ctest --test-dir "$output/build-x64" -C Release --output-on-failure -R '^test_direct_network$' | Out-Host
   $global:LASTEXITCODE = 0
   Write-Output 'HTTP 테스트는 실행하지 않았습니다. custom/README.md의 명령으로 실행하세요.'
+}
+
+if ($Package) {
+  # Windows에 기본으로 있는 python은 스토어를 여는 빈 껍데기일 수 있어 uv의 Python을 먼저 찾게 한다.
+  if (Get-Command uv -ErrorAction SilentlyContinue) {
+    $python = uv python find 3
+    if ($LASTEXITCODE -eq 0) { $env:PATH = "$(Split-Path $python);$env:PATH" }
+  }
+  $packages = Join-Path $repository 'dist\tunneldesk\package'
+  & "$source/windows/release.ps1" -SkipBuild -Version $upstreamVersion -Cache $output -OutputDir $packages | Out-Host
+  # 원본 스크립트는 실행 파일에 적힌 원본 버전으로 이름을 짓는다. 배포할 때는 내 버전을 쓴다.
+  $version = (Get-Content -Raw "$repository/custom/version.json" | ConvertFrom-Json).version
+  $setup = Join-Path $packages "TunnelDesk-$version-windows-x64-setup.exe"
+  Move-Item -Force "$packages\TunnelDesk-$upstreamVersion-windows-x64-setup.exe" $setup
+  Remove-Item "$packages\TunnelDesk-$upstreamVersion-windows-x64.zip"
+  Write-Output $setup
 }
 Write-Output "$release\TunnelDesk.exe"

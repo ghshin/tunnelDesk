@@ -79,3 +79,21 @@
 - 확인: 바꿔 넣을 파일이 있는지 확인하는 테스트. 모양은 직접 확인한다.
 - 구현 참고: Windows, macOS, 웹 아이콘은 저장소의 원본 파일을 고치지 않고 빌드할 때 `custom/assets/`의 파일로 바꾼다. 메뉴 막대 아이콘은 원본이 코드로 그려서 호출 한 줄만 바꿨다. 모양을 바꾸려면 `custom/assets/icon.svg`를 고치고 `uv run custom/scripts/make-icons.py custom/assets`를 실행한다.
 - 제거 조건: 없음
+
+## APP-006 — 설치 프로그램의 버전과 링크
+
+- 상태: 적용
+- 파일: `windows/installer/Installer.cpp`
+- 이유: 설치 화면과 앱 목록에 원본 버전이 내 버전처럼 나온다. 개인정보 링크는 원본 서비스의 안내라서 내 배포본에 맞지 않아 숨긴다.
+- 확인: GitHub Actions에서 설치한 뒤 앱 목록의 이름과 버전을 확인한다(`custom/scripts/test-installer.ps1`)
+- 구현 참고: 설치 파일은 원본의 `windows/release.ps1`을 복사본에서 실행해 만들므로 이름과 설치 위치는 [결정 0003](decisions/0003-side-by-side-with-tailremote.md)의 규칙으로 바뀐다.
+- 제거 조건: 없음
+
+## APP-007 — 제거 뒤 다시 설치한 앱이 재부팅할 때 지워지지 않게 함
+
+- 상태: 적용
+- 파일: `windows/installer/InstallerCore.cpp`
+- 이유: 원본은 제거할 때 재부팅 후 삭제도 예약한다. 파일을 바로 지워도 예약이 남아, 재부팅하지 않고 다시 설치하면 다음 부팅 때 새 앱이 지워진다. 원격으로만 쓰는 PC는 접속할 수 없게 된다.
+- 확인: GitHub Actions에서 제거한 뒤 삭제 예약에 TunnelDesk가 없는지 확인한다(`custom/scripts/test-installer.ps1`)
+- 구현 참고: 바로 지우는 정리 작업을 시작하지 못했을 때만 예약한다. 정리 작업이 시작된 뒤 삭제에 실패하면 파일이 남을 수 있다. v2.5.1에도 같은 문제가 있다.
+- 제거 조건: 원본이 예약을 남기지 않거나 설치할 때 취소한다

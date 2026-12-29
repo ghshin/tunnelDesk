@@ -62,13 +62,16 @@ jobs:
         run: ./custom/scripts/ci-merge-upstream.sh
       - name: 빌드와 단위 테스트
         shell: pwsh
-        run: ./custom/scripts/build-windows.ps1 -Tests
+        run: ./custom/scripts/build-windows.ps1 -Tests -Package
       - name: HTTP 테스트
         shell: bash
         run: |
           host="$(cygpath -w "$PWD/dist/tunneldesk/output/build-x64/Release/tunneldesk-http-test.exe")"
           python dist/tunneldesk/source/tests/windows/test_http_contract.py --host "$host"
           python dist/tunneldesk/source/tests/custom/test_i18n_http.py --host "$host"
+      - name: 설치와 제거
+        shell: pwsh
+        run: ./custom/scripts/test-installer.ps1 (Get-Item dist/tunneldesk/package/*-setup.exe).FullName
 
   macos:
     name: macOS

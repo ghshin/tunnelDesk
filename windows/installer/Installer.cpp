@@ -1,6 +1,7 @@
 #include "I18n.h"
 #include "InstallerInternal.h"
 #include "SetupError.h"
+#include "custom/TunnelDesk.h" // CUSTOM(APP-006)
 #include "updater/Updater.h"
 #include "WinFs.h"
 #include <windows.h>
@@ -340,7 +341,7 @@ void layoutControls() {
         MoveWindow(gDesktopBtn, px(48), px(154), cw - px(96), px(28), TRUE);
         MoveWindow(gChangeBtn, cw - px(48) - px(68), px(206), px(68), px(22), TRUE);
     }
-    ShowWindow(gPrivacyBtn, gMode == Mode::Install ? SW_SHOWNA : SW_HIDE);
+    ShowWindow(gPrivacyBtn, SW_HIDE); // CUSTOM(APP-006)
     MoveWindow(gPrivacyBtn, px(28), ch - px(58), px(128), px(28), TRUE);
 
     int actW = px(144), actH = px(38);
@@ -688,7 +689,7 @@ LRESULT CALLBACK wndProc(HWND w, UINT msg, WPARAM a, LPARAM b) {
 int installer::runInstaller(HINSTANCE instance, int show) {
     CoInitializeEx(nullptr, COINIT_APARTMENTTHREADED);
     gLang = i18n::detectSystemLanguage();
-    gVersion = i18n::toWide(tv::updater::currentVersion());
+    gVersion = i18n::toWide(tv::custom::kVersion); // CUSTOM(APP-006)
     gInstallDir = defaultInstallDir();
 
     InstallerLaunchArgs args = parseInstallerCommandLine(gInstallDir, gLang);

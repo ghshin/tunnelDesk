@@ -56,7 +56,10 @@ pwsh custom/scripts/build-windows.ps1 -Tests
   python dist/tunneldesk/source/tests/windows/test_http_contract.py --host "$HOST"
   python dist/tunneldesk/source/tests/custom/test_i18n_http.py --host "$HOST"
   ```
-- 설치 프로그램은 아직 만들지 않는다. 함께 생기는 `TunnelDesk.Setup.exe`는 내용이 빈 껍데기이므로 쓰지 않는다.
+- 설치 파일은 `-Package`를 붙이면 `dist\tunneldesk\package\TunnelDesk-<버전>-windows-x64-setup.exe`로 만들어진다. Python 3이나 [uv](https://docs.astral.sh/uv/)가 필요하다. Release 폴더의 `TunnelDesk.Setup.exe`는 내용이 빈 껍데기이므로 쓰지 않는다.
+- 설치하면 실행 중인 TunnelDesk를 끝내고 `C:\Program Files\TunnelDesk`에 설치한다. 로그인 전 접속(Windows 서비스)은 설치 화면에서 끌 수 있다.
+- 설치 파일에 서명이 없어 처음 실행할 때 "Windows의 PC 보호" 창이 나올 수 있다.
+- 실제 설치와 제거는 GitHub Actions에서 `test-installer.ps1`로 시험한다. 내 컴퓨터에서는 실행되지 않는다.
 - `windows/build.ps1`을 직접 실행하면 원본 이름과 설정을 쓰는 앱이 만들어지므로 비교할 때만 쓴다.
 
 ## macOS 빌드
