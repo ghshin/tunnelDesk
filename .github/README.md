@@ -1,3 +1,5 @@
+<img src="../custom/assets/icon.svg" width="96" height="96" alt="TunnelDesk" />
+
 # TunnelDesk
 
 **한국어** · [English](../custom/i18n/README.en.md) · [简体中文](../custom/i18n/README.zh-CN.md) · [繁體中文](../custom/i18n/README.zh-TW.md) · [日本語](../custom/i18n/README.ja.md) · [Deutsch](../custom/i18n/README.de.md) · [Français](../custom/i18n/README.fr.md) · [Español](../custom/i18n/README.es.md) · [Português](../custom/i18n/README.pt.md)

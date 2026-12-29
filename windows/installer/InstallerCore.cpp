@@ -642,8 +642,6 @@ bool performUninstall(std::wstring &errOut, uint32_t *codeOut) {
         // Elevated deferred cleanup: wait for the setup UI (or self) to exit, then delete
         // TailRemote.exe / legacy Uninstall.exe and remove targetDir only if empty.
         auto legacyUninstall = fs::join(targetDir, L"Uninstall.exe");
-        MoveFileExW(hostExe.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT);
-        MoveFileExW(legacyUninstall.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT);
 
         DWORD waitPid = gSetupUiPid ? gSetupUiPid : GetCurrentProcessId();
         wchar_t sysDir[MAX_PATH]{};
@@ -656,10 +654,15 @@ bool performUninstall(std::wstring &errOut, uint32_t *codeOut) {
         si.cb = sizeof(si);
         PROCESS_INFORMATION pi{};
         if (CreateProcessW(psExe.c_str(), cleanup.commandLine.data(), nullptr, nullptr, FALSE,
-                           DETACHED_PROCESS | CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT,
+                           // CUSTOM(APP-007): DETACHED_PROCESS로 시작한 PowerShell은 아무것도 지우지 않고 끝난다.
+                           CREATE_NO_WINDOW | CREATE_UNICODE_ENVIRONMENT,
                            cleanup.environmentBlock.data(), nullptr, &si, &pi)) {
             CloseHandle(pi.hThread);
             CloseHandle(pi.hProcess);
+        } else {
+            // CUSTOM(APP-007): 예약은 파일을 지운 뒤에도 남아, 다시 설치한 앱을 재부팅할 때 지운다.
+            MoveFileExW(hostExe.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT);
+            MoveFileExW(legacyUninstall.c_str(), nullptr, MOVEFILE_DELAY_UNTIL_REBOOT);
         }
     }
     (void)errOut;

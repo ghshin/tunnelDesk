@@ -11,3 +11,7 @@ if(TAILREMOTE_BUILD_TESTS)
   target_compile_options(test_tunneldesk PRIVATE /utf-8)
   add_test(NAME test_tunneldesk COMMAND test_tunneldesk)
 endif()
+
+# APP-005: 리소스 컴파일러는 아이콘 파일의 변경을 추적하지 않는다.
+file(GLOB _td_icon "${CMAKE_CURRENT_SOURCE_DIR}/Packaging/*.ico")
+set_source_files_properties(Packaging/Icon.rc PROPERTIES OBJECT_DEPENDS "${_td_icon}")

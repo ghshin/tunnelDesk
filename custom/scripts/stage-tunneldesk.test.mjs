@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { findLeftovers, findStageProblems, i18nVersion, isolate, isolatePath } from './stage-tunneldesk.mjs';
+import { existsSync } from 'node:fs';
+import { ICONS, findLeftovers, findStageProblems, i18nVersion, isolate, isolatePath } from './stage-tunneldesk.mjs';
 
 const HOST = 'windows/host/Main.cpp';
 
@@ -87,6 +88,10 @@ test('원본의 코드 모양이 바뀌어 규칙이 빗나가면 알린다', ()
   assert.equal(findStageProblems(new Map([...normal, ['shared/a.h', 'port = 17583']])).length, 1);
   assert.equal(findStageProblems(new Map([...normal, ['shared/a.h', 'port = 7444']])).length, 1);
   assert.deepEqual(findStageProblems(new Map([...normal, ['windows/tests/a.cpp', ':7444/']])), []);
+});
+
+test('바꿔 넣을 아이콘이 모두 있다', () => {
+  for (const icon of Object.values(ICONS)) assert.ok(existsSync(new URL(`../../${icon}`, import.meta.url)), icon);
 });
 
 test('번역 버전은 언어 순서와 키 순서를 고정해 계산한다', () => {
