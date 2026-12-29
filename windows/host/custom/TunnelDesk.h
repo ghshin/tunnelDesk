@@ -48,6 +48,11 @@ inline const char* settingsFallback(bool settingsExist) {
     return settingsExist ? R"({"directNetwork":{"enabled":false}})" : "{}";
 }
 
+// WG-003: 앱이 저장한 설정에는 포트가 항상 있다. 읽지 못한 설정에 다른 값을 저장하면 접속 코드가 지워지고 꺼진 상태가 굳는다.
+inline bool isSettingsFallback(JsonVal root) {
+    return root["directNetwork"].isObject() && !root["directNetwork"].contains("port");
+}
+
 // WG-003: 읽을 때와 저장할 때 모두 써야, 깨진 파일을 다시 저장한 뒤에도 꺼진 상태가 유지된다.
 inline std::string usableSettings(std::string text, bool settingsExist) {
     return JsonDoc::parse(text).isObject() ? text : settingsFallback(settingsExist);

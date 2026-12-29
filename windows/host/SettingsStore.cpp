@@ -717,6 +717,7 @@ std::string loadOrCreateDeviceId() {
     std::lock_guard lock(idMu);
     if (!cached.empty()) return cached;
     auto doc = read();
+    if (custom::isSettingsFallback(doc.root())) return {}; // CUSTOM(WG-003)
     if (doc.isObject()) {
         auto existing = doc.root().str("deviceId");
         if (isValidDeviceId(existing)) {

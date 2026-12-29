@@ -497,7 +497,9 @@ enum SettingsStore {
         }
         lock.unlock()
 
-        if let existing = readDictionary(from: url)["deviceId"] as? String,
+        let saved = readDictionary(from: url)
+        if CustomRules.isSettingsFallback(saved) { return nil } // CUSTOM(WG-003)
+        if let existing = saved["deviceId"] as? String,
            isValidDeviceID(existing) {
             lock.lock()
             cachedDeviceIDs[cacheKey] = existing

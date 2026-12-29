@@ -53,6 +53,9 @@ final class CustomRulesTests: XCTestCase {
         // 깨진 파일에 다른 항목을 저장한 뒤 다시 읽어도 꺼져 있어야 한다.
         try Data("{broken".utf8).write(to: file)
         XCTAssertFalse(SettingsStore.loadDirectNetwork(from: file).enabled)
+        // 앱이 시작할 때 저장하는 기기 번호가 읽지 못한 설정을 덮어쓰면 안 된다.
+        XCTAssertNil(SettingsStore.loadOrCreateDeviceID(from: file))
+        XCTAssertEqual(try Data(contentsOf: file), Data("{broken".utf8))
         try SettingsStore.update(at: file) { $0["other"] = true }
         XCTAssertFalse(SettingsStore.loadDirectNetwork(from: file).enabled)
     }

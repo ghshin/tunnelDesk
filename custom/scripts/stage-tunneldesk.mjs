@@ -37,6 +37,7 @@ const KEPT_NAMES = [
   String.raw`"service"\) == "tailremote"`,
   String.raw`\['service'\], *'tailremote'`,
   '"service": "tailremote"',
+  "'service': 'tailremote'",
   String.raw`\["service"\] as\? String == "tailremote"`,
 ];
 const NAME_PATTERN = new RegExp(`${KEPT_NAMES.join('|')}|com\\.reddawn\\.tailremote|TAILREMOTE_(?:PANEL_PORT|SETTINGS_PATH|ALLOW_SW_ENCODER)|TailRemote|tailremote`, 'g');

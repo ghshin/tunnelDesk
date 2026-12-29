@@ -83,6 +83,10 @@ int testDirectNetworkDefault() {
     repaired.root().set("other", true);
     CHECK(!custom::parseDirectConfig(JsonDoc::parse(repaired.dump()).root()).enabled);
     CHECK(custom::usableSettings("", false) == "{}");
+    // 읽지 못한 설정만 가려내야 정상 파일에는 기기 번호가 저장된다.
+    CHECK(custom::isSettingsFallback(unreadable.root()));
+    CHECK(!custom::isSettingsFallback(missing.root()));
+    CHECK(!custom::isSettingsFallback(JsonDoc::parse(R"({"directNetwork":{"enabled":false,"port":7445}})").root()));
     CHECK(custom::usableSettings(R"({"a":1})", true) == R"({"a":1})");
     return 0;
 }

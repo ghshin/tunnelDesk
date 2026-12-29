@@ -31,7 +31,7 @@
 - 파일: `windows/host/DirectNetwork.cpp`, `windows/host/SettingsStore.cpp`, `windows/panel/PanelLayout.cpp`, `macos/Sources/TailRemote/DirectNetwork.swift`, `macos/Sources/TailRemote/UI/HubViewModel.swift`
 - 이유: 원본은 Tailscale이 설치돼 있으면 Direct Network를 끈 채 시작한다. 탭은 설치 여부와 무관하게 저장값이 없으면 Tailscale을 먼저 보여준다.
 - 확인: 저장된 설정이 없으면 켜지고, 사용자가 끈 설정은 유지되는 단위 테스트
-- 구현 참고: 원본 테스트가 `parseDirectConfig`의 기본값을 확인하므로 그 함수는 두고 호출하는 쪽만 바꿨다. 설정 파일이 있는데 읽지 못하면 켜지 않는다.
+- 구현 참고: 원본 테스트가 `parseDirectConfig`의 기본값을 확인하므로 그 함수는 두고 호출하는 쪽만 바꿨다. 설정 파일이 있는데 읽지 못하면 켜지 않고, 원본이 시작할 때 저장하는 `deviceId`도 쓰지 않는다. 저장하면 접속 코드가 지워지고 꺼진 상태가 파일에 남는다.
 - 알려진 한계: 설치 프로그램 없이 실행하면 방화벽 규칙이 자동으로 생기지 않고 오류도 표시되지 않는다. 접속이 안 되면 앱에서 직접 연결을 껐다가 다시 켜고 관리자 권한을 허용한다.
 - 제거 조건: 원본에 기본 접속 방식을 고르는 설정이 생긴다
 

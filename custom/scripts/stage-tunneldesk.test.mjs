@@ -25,6 +25,7 @@ test('원작자 주소, 저작권, 기기 사이의 통신 규약은 그대로 �
     'set("service", "tailremote")',
     'str("service") == "tailremote"',
     "json.loads(body)['service'],'tailremote'",
+    "'service': 'tailremote',",
   ]) assert.equal(isolate(text, HOST), text);
 });
 
