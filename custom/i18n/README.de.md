@@ -11,7 +11,7 @@ TunnelDesk ist ein Remote-Desktop-Projekt auf Basis von [TailRemote](https://git
 
 ## Aktueller Stand
 
-**In Entwicklung.** Der Code für Windows und macOS auf Basis von TailRemote v2.4.0 enthält die folgenden Änderungen. Es gibt noch keine Downloads. Wenn du sofort ein nutzbares Programm brauchst, verwende das [originale TailRemote](https://github.com/LewisOrton/tailremote).
+Die erste Version 0.1.0 basiert auf TailRemote v2.5.1. **Das Windows-Installationsprogramm gibt es unter [Releases](https://github.com/ghshin/tunnelDesk/releases).** Es ist nicht signiert, daher kann die Warnung „Der Computer wurde durch Windows geschützt“ erscheinen. Für macOS gibt es kein Installationsprogramm; du musst es [selbst bauen](../README.md#macos-빌드) (Anleitung auf Koreanisch).
 
 Änderungen in der ersten Version (0.1.0):
 

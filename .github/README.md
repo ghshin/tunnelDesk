@@ -11,7 +11,7 @@
 
 ## 현재 상태
 
-**개발 중입니다.** TailRemote v2.4.0을 바탕으로 한 Windows와 macOS용 코드에 아래 변경이 들어 있습니다. 배포 파일은 없습니다. 바로 쓸 프로그램이 필요하면 [원본 TailRemote](https://github.com/LewisOrton/tailremote)를 이용하세요.
+첫 버전 0.1.0은 TailRemote v2.5.1을 바탕으로 합니다. **Windows 설치 파일은 [Releases](https://github.com/ghshin/tunnelDesk/releases)에서 받습니다.** 코드 서명이 없어 "Windows의 PC 보호" 창이 나올 수 있습니다. macOS용 설치 파일은 없으며 [직접 빌드](../custom/README.md#macos-빌드)해야 합니다.
 
 첫 버전(0.1.0)에서 바뀌는 것:
 
