@@ -126,18 +126,52 @@ int testNameAndVersions() {
 
 int testAutoLockTimer() {
     custom::AutoLockTimer timer;
-    CHECK(!timer.isDue(false, 0));
-    CHECK(!timer.isDue(false, 60'000)); // 접속한 적이 없으면 잠그지 않는다
-    CHECK(!timer.isDue(true, 61'000));
-    CHECK(!timer.isDue(false, 62'000));
-    CHECK(!timer.isDue(false, 71'999));
-    CHECK(!timer.isDue(true, 72'000)); // 다시 접속하면 처음부터 기다린다
-    CHECK(!timer.isDue(false, 73'000));
-    CHECK(!timer.isDue(false, 82'999));
-    CHECK(timer.isDue(false, 83'000));
-    CHECK(timer.isDue(false, 84'000)); // 잠그지 못했으면 다시 시도한다
+    const auto isDue = [&](bool connected, uint64_t now) {
+        if (connected) timer.sawSession(1);
+        return timer.isDue(now);
+    };
+    CHECK(!isDue(false, 0));
+    CHECK(!isDue(false, 60'000)); // 접속한 적이 없으면 잠그지 않는다
+    timer.sawSession(0); // 연결에 실패한 시도
+    CHECK(!timer.isDue(60'500));
+    CHECK(!timer.isDue(100'500));
+    CHECK(!isDue(true, 101'000));
+    CHECK(!isDue(false, 102'000));
+    CHECK(!isDue(false, 111'999));
+    CHECK(!isDue(true, 112'000)); // 다시 접속하면 처음부터 기다린다
+    CHECK(!isDue(false, 113'000));
+    timer.sawSession(0); // 연결하지 못한 재접속은 잠금을 미루지 않는다
+    CHECK(!timer.isDue(122'999));
+    CHECK(timer.isDue(123'000));
+    CHECK(timer.retry(123'000)); // 잠긴 것을 확인하지 못했으면 다시 시도한다
+    CHECK(!isDue(false, 124'999));
+    CHECK(isDue(false, 125'000));
     timer.done();
-    CHECK(!timer.isDue(false, 200'000)); // 사용자가 직접 푼 뒤에 다시 잠그지 않는다
+    CHECK(!isDue(false, 200'000)); // 사용자가 직접 푼 뒤에 다시 잠그지 않는다
+
+    // 잠글 수 없는 PC에서는 몇 번 시도하고 그만둔다. 다음 접속에서는 처음부터 다시 한다.
+    for (uint64_t start : {300'000, 400'000}) {
+        CHECK(!isDue(true, start));
+        int attempts = 0;
+        for (uint64_t now = start + 1'000; now < start + 60'000; now += 1'000) {
+            if (!isDue(false, now)) continue;
+            ++attempts;
+            CHECK(timer.retry(now) == (attempts < custom::kAutoLockAttempts));
+        }
+        CHECK(attempts == custom::kAutoLockAttempts);
+    }
+    return 0;
+}
+
+int testAutoLockDecision() {
+    static int locks;
+    locks = 0;
+    const auto locked = [] { ++locks; return true; };
+    const auto failed = [] { ++locks; return false; };
+    CHECK(custom::tryAutoLock(JsonDoc::parse(R"({"directNetwork":{"enabled":true,"port":7445}})").root(), locked) && locks == 0);
+    CHECK(custom::tryAutoLock(JsonDoc::parse(R"({"autoLock":true})").root(), locked) && locks == 1);
+    CHECK(!custom::tryAutoLock(JsonDoc::parse(R"({"autoLock":true})").root(), failed) && locks == 2);
+    CHECK(!custom::tryAutoLock(JsonDoc::parse(custom::settingsFallback(true)).root(), locked) && locks == 2);
     return 0;
 }
 
@@ -150,6 +184,7 @@ int testAutoLockSetting() {
     DWORD session = 0;
     CHECK(ProcessIdToSessionId(GetCurrentProcessId(), &session));
     CHECK(!WTSQueryUserToken(session, &token));
+    std::printf("session locked: %s\n", custom::isSessionLocked(session) ? "yes" : "no");
     CHECK(custom::lockSignedInUser());
     return 0;
 }
@@ -199,7 +234,7 @@ int testRealAdapters() {
 int main() {
     for (auto test : {testWireGuardDetection, testWireGuardComesFirst, testNameLookupsKeepLanAddress, testChosenAddressSurvivesReorder,
                       testDirectNetworkDefault, testFirstTab, testUpstreamUpdatesAreOff,
-                      testNameAndVersions, testAutoLockTimer, testAutoLockSetting, testAutoLockCommand, testRealAdapters}) {
+                      testNameAndVersions, testAutoLockTimer, testAutoLockDecision, testAutoLockSetting, testAutoLockCommand, testRealAdapters}) {
         if (test() != 0) return 1;
     }
     std::puts("test_tunneldesk: ALL PASSED");

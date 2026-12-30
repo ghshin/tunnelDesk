@@ -64,7 +64,7 @@ pwsh custom/scripts/build-windows.ps1 -Tests
 
 ## 자동 잠금 (Windows 호스트)
 
-마지막 원격 접속이 끝나고 10초가 지나면 Windows를 잠근다. 기본은 꺼져 있고, 그 안에 다시 접속하면 잠그지 않는다.
+마지막 원격 접속이 끝나고 10초가 지나면 Windows를 잠근다. 기본은 꺼져 있고, 그 안에 다시 접속하면 잠그지 않는다. 네트워크가 갑자기 끊기면 호스트가 알아차리는 시간이 더해져 20~40초쯤 걸릴 수 있다.
 
 ```powershell
 & "$env:ProgramFiles\TunnelDesk\tunneldesk.com" auto-lock on   # 끄기: off, 상태: 아무것도 붙이지 않음

@@ -516,6 +516,7 @@ bool serve(bool test, std::atomic_bool& quitting, void* fixtureWindow, const cha
                     std::lock_guard lock(mutex);
                     for (const auto& [k, active] : sessions) {
                         recordSessionDiagLocked(state, active.session->diagnostics());
+                        autoLock.sawSession(active.session->diagnostics().connectedAtMs); // CUSTOM(APP-009)
                     }
                     for (auto it = sessions.begin(); it != sessions.end(); ) {
                         if (it->second.session->expired()) {
@@ -548,7 +549,7 @@ bool serve(bool test, std::atomic_bool& quitting, void* fixtureWindow, const cha
                 std::lock_guard lock(mutex);
                 hasSessions = !sessions.empty();
             }
-            if (!test) custom::updateAutoLock(autoLock, hasSessions); // CUSTOM(APP-009)
+            if (!test && ticks % 5 == 0) custom::updateAutoLock(autoLock); // CUSTOM(APP-009)
             if (hasSessions != powerActive) {
                 powerActive = hasSessions;
                 if (powerActive) {
