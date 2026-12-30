@@ -30,7 +30,7 @@ tailnet-desk의 새 릴리스는 `Reference Watch`가 매주 이슈로 알린다
 | 재부팅 후 로그인 창 접속 | cokactail | 보류 | macOS 전용이고 작성자도 실험적 기능으로 안내한다 |
 | LAN / VPN 모드 차단 | cokactail | 제외 | WireGuard 접속에 쓰는 모드다 |
 | Windows·Linux 코드 삭제와 전체 이름 변경 | cokactail | 제외 | 원본 병합 충돌이 크게 늘어난다 |
-| 여러 모니터를 창으로 나눠 동시에 보기 | tailnet-desk | 추천 (viewer), 결정 전 | 호스트가 이미 같은 뷰어의 세션을 여러 개 허용하고 `/display/{id}`로 화면을 고를 수 있다. 실제 동작, 눌린 키, 소리 중복은 확인 전 |
+| 여러 모니터를 창으로 나눠 동시에 보기 | tailnet-desk | 채택 ([tunnelDesk-viewer](https://github.com/ghshin/tunnelDesk-viewer), Windows용) | 호스트가 같은 뷰어의 세션을 여러 개 허용해 viewer만 고쳤다. 코드는 가져오지 않았다. 두 화면, 키, 소리를 실제 접속으로 확인했다 |
 | 끌어 옮길 때 창 맞춤 방지 | tailnet-desk `edge_snap.rs` | 추천 (Windows), 결정 전 | 마우스를 누르는 동안만 `SPI_SETDOCKMOVING`을 끄고 되돌린다. Windows 11은 `uiParam`에도 값을 넣어야 다시 켜진다 |
 | 연결이 끊기면 자동 잠금 | tailnet-desk | 추천 (기본 꺼짐), 결정 전 | 잠깐 끊긴 경우를 위해 대기 시간이 필요하다. 잠금 화면 접속이 안 되는 PC에서는 다시 들어가지 못할 수 있다 |
 | 호스트 모니터 가리기 | tailnet-desk `curtain.rs` | 보류 | 캡처에서 빠지는 검은 창(`WDA_EXCLUDEFROMCAPTURE`)으로 만든다. 실패하면 화면이 노출되므로 시험이 많이 필요하다 |
