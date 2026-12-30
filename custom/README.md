@@ -62,6 +62,16 @@ pwsh custom/scripts/build-windows.ps1 -Tests
 - 실제 설치와 제거는 GitHub Actions에서 `test-installer.ps1`로 시험한다. 내 컴퓨터에서는 실행되지 않는다.
 - `windows/build.ps1`을 직접 실행하면 원본 이름과 설정을 쓰는 앱이 만들어지므로 비교할 때만 쓴다.
 
+## 자동 잠금 (Windows 호스트)
+
+마지막 원격 접속이 끝나고 10초가 지나면 Windows를 잠근다. 기본은 꺼져 있고, 그 안에 다시 접속하면 잠그지 않는다.
+
+```powershell
+& "$env:ProgramFiles\TunnelDesk\tunneldesk.com" auto-lock on   # 끄기: off, 상태: 아무것도 붙이지 않음
+```
+
+로그인 전 접속(Remote unlock)이 켜져 있어야 한다. 없으면 잠긴 PC에 원격으로 다시 들어갈 수 없으므로 켜지지 않는다.
+
 ## macOS 빌드
 
 macOS 13 이상의 Apple Silicon Mac에 Xcode Command Line Tools(Swift 5.10 이상), Node.js, CMake가 필요하다.

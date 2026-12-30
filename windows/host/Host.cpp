@@ -8,6 +8,7 @@
 #include "SettingsStore.h"
 #include "VirtualDisplay.h"
 #include "WinFs.h"
+#include "custom/AutoLock.h" // CUSTOM(APP-009)
 #include "custom/TunnelDesk.h" // CUSTOM(WG-002)
 #include <algorithm>
 #include <charconv>
@@ -504,6 +505,7 @@ bool serve(bool test, std::atomic_bool& quitting, void* fixtureWindow, const cha
         if (!test && !stop.stop_requested() && !quitting) refresh();
         unsigned ticks = 0;
         bool powerActive = false;
+        custom::AutoLockTimer autoLock; // CUSTOM(APP-009)
         while (!stop.stop_requested() && !quitting) {
             Sleep(200);
             bool hasSessions = false;
@@ -546,6 +548,7 @@ bool serve(bool test, std::atomic_bool& quitting, void* fixtureWindow, const cha
                 std::lock_guard lock(mutex);
                 hasSessions = !sessions.empty();
             }
+            if (!test) custom::updateAutoLock(autoLock, hasSessions); // CUSTOM(APP-009)
             if (hasSessions != powerActive) {
                 powerActive = hasSessions;
                 if (powerActive) {

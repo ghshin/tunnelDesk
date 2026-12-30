@@ -3,9 +3,11 @@
 #include "DirectNetwork.h"
 #include "HttpClient.h"
 #include "I18n.h"
+#include "Service.h" // CUSTOM(APP-009)
 #include "SettingsStore.h"
 #include "Tailnet.h"
 #include "WakeOnLAN.h"
+#include "custom/AutoLock.h" // CUSTOM(APP-009)
 #include <windows.h>
 #include <shellapi.h>
 #include <winhttp.h>
@@ -95,6 +97,7 @@ void printHelp() {
         "                                     Create or resize the virtual display\n"
         "  tailremote display remove          Remove the virtual display\n"
         "  tailremote wake <peer|mac>         Send Wake-on-LAN packet to an offline peer or MAC\n"
+        "  tailremote auto-lock [on|off]      Lock Windows when the last remote session ends\n" // CUSTOM(APP-009)
         "  tailremote --help                  Show this help message\n"
         "\n"
         "Troubleshooting & agent guide: https://tailremote.com/SKILL.md\n",
@@ -435,6 +438,7 @@ bool isCliCommand(const std::vector<std::string>& args) {
     const auto& cmd = args[1];
     return cmd == "start" || cmd == "stop" || cmd == "url" || cmd == "status" ||
            cmd == "update" || cmd == "direct" || cmd == "display" || cmd == "wake" ||
+           cmd == "auto-lock" || // CUSTOM(APP-009)
            cmd == "help" || cmd == "--help" || cmd == "-h";
 }
 
@@ -458,6 +462,7 @@ int runCli(const std::vector<std::string>& args, bool attachConsole) {
     if (cmd == "direct") return runDirect(args);
     if (cmd == "display") return runDisplay(args);
     if (cmd == "wake") return runWake(args);
+    if (cmd == "auto-lock") return custom::runAutoLock(args, serviceInstalled()); // CUSTOM(APP-009)
     printHelp();
     return 2;
 }
