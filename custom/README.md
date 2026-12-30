@@ -82,6 +82,7 @@ open ~/Applications/TunnelDesk.app
 | 워크플로 | 실행 시점 | 하는 일 |
 |---|---|---|
 | `TunnelDesk Build` | `main`, `feat/**`, `sync/**`에 푸시할 때 | Windows와 macOS에서 빌드하고 테스트한다 |
+| `TunnelDesk Release` | `tunneldesk-v*` 태그를 푸시할 때 | Windows 설치 파일을 빌드하고 시험한 뒤 릴리스로 게시한다 |
 | `Upstream Sync` | 매일 오전 9시 17분(한국 시간), 직접 실행 | 원본의 새 릴리스를 병합해 보고 결과를 이슈로 남긴다 |
 | `Reference Watch` | 매주 월요일 오전 9시 37분(한국 시간), 직접 실행 | tailnet-desk의 새 릴리스 설명을 모아 이슈로 남긴다. 코드는 가져오지 않는다 |
 
@@ -139,3 +140,20 @@ node custom/scripts/check-touchpoints.mjs
 ## 버전
 
 내 이름과 버전은 [version.json](version.json)에 둔다. 원본 버전은 원본 파일에서 읽으므로 여기에 적지 않는다. 릴리스 태그는 `tunneldesk-v0.1.0` 형식이다.
+
+## 릴리스
+
+1. `version.json`의 버전을 올리고 `releases/tunneldesk-v<버전>.md`에 설명을 쓴다. 파일 해시는 자동으로 붙는다.
+2. `main`에 합쳐 푸시하고 `TunnelDesk Build`가 Windows와 macOS에서 통과하는지 확인한다. 릴리스는 Windows만 다시 빌드한다.
+3. 태그를 푸시하면 바로 공개된다.
+
+   ```bash
+   git tag tunneldesk-v<버전>
+   git push origin tunneldesk-v<버전>
+   ```
+
+설명 파일이 없거나 태그와 버전이 다르거나 테스트가 실패하면 게시하지 않는다.
+
+- 일시적인 오류면 Actions에서 다시 실행한다.
+- 커밋을 고쳐야 하면 원격과 로컬의 태그를 모두 지우고 새 커밋에 다시 붙여 푸시한다. 옛 실행을 다시 돌리면 옛 커밋이 게시될 수 있으므로 돌리지 않는다.
+- 이미 게시했으면 태그를 옮기지 않고 버전을 올린다.

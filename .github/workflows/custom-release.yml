@@ -1,0 +1,68 @@
+# tunneldesk-v0.1.0 같은 태그를 푸시하면 Windows 설치 파일을 만들어 릴리스로 게시한다.
+# 설명은 custom/releases/<태그>.md에 미리 써 둔다(custom/README.md).
+name: TunnelDesk Release
+
+on:
+  push:
+    tags: ['tunneldesk-v*']
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: 버전과 설명 확인
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - name: 태그와 대조
+        run: |
+          version=$(jq -r .version custom/version.json)
+          if [[ "$GITHUB_REF_NAME" != "tunneldesk-v$version" ]]; then
+            echo "::error::태그 $GITHUB_REF_NAME 와 custom/version.json의 버전 $version 이 다릅니다"
+            exit 1
+          fi
+          if [[ ! -s "custom/releases/$GITHUB_REF_NAME.md" ]]; then
+            echo "::error::custom/releases/$GITHUB_REF_NAME.md 가 없습니다"
+            exit 1
+          fi
+
+  build:
+    name: 빌드
+    needs: check
+    uses: ./.github/workflows/custom-build.yml
+    with:
+      windows_only: true
+
+  publish:
+    name: 게시
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # 쓰기 권한은 원본 코드를 실행하지 않는 이 작업에만 준다.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: installer
+          path: installer
+      - name: 릴리스 만들기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#tunneldesk-v}"
+          setup="TunnelDesk-$version-windows-x64-setup.exe"
+          hash=$(sha256sum "installer/$setup" | cut -d ' ' -f 1)
+          {
+            cat "custom/releases/$GITHUB_REF_NAME.md"
+            printf '\nSHA-256 (`%s`): `%s`\n' "$setup" "${hash^^}"
+          } > notes.md
+          gh release create "$GITHUB_REF_NAME" "installer/$setup" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "TunnelDesk $version" --notes-file notes.md
