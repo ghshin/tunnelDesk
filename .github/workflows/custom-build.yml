@@ -1,5 +1,5 @@
 # TunnelDesk를 빌드하고 테스트한다. upstream_tag를 받으면 원본을 병합한 상태로 확인한다.
-# 원본 코드를 실행하므로 읽기 권한만 준다. 나중에 만드는 릴리스 워크플로는 이 저장소의 캐시를 쓰지 않는다.
+# 원본 코드를 실행하므로 읽기 권한만 준다. 릴리스(custom-release.yml)도 이 빌드를 쓰므로 캐시를 쓰지 않는다.
 name: TunnelDesk Build
 
 on:
@@ -11,10 +11,10 @@ on:
     inputs:
       upstream_tag:
         type: string
-        required: true
       upstream_commit:
         type: string
-        required: true
+      windows_only: # 릴리스는 Windows 설치 파일만 올린다. macOS 러너를 받지 못해 막히지 않게 한다
+        type: boolean
 
 permissions:
   contents: read
@@ -72,9 +72,16 @@ jobs:
       - name: 설치와 제거
         shell: pwsh
         run: ./custom/scripts/test-installer.ps1 (Get-Item dist/tunneldesk/package/*-setup.exe).FullName
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: installer
+          path: dist/tunneldesk/package/*-setup.exe
+          if-no-files-found: error
+          retention-days: 3
 
   macos:
     name: macOS
+    if: ${{ !inputs.windows_only }}
     runs-on: macos-26
     timeout-minutes: 60
     steps:
