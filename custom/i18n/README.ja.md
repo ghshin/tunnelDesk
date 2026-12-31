@@ -11,9 +11,9 @@ TunnelDesk は [TailRemote](https://github.com/LewisOrton/tailremote) をもと�
 
 ## 現在の状態
 
-最初のバージョン 0.1.0 は TailRemote v2.5.1 をもとにしています。**Windows 用インストーラーは [Releases](https://github.com/ghshin/tunnelDesk/releases) からダウンロードできます。** コード署名がないため、「Windows によって PC が保護されました」と表示されることがあります。macOS 用インストーラーはなく、[自分でビルド](../README.md#macos-빌드)する必要があります（説明は韓国語）。
+最新バージョン 0.2.0 は TailRemote v2.6.0 をもとにしています。**Windows 用インストーラーは [Releases](https://github.com/ghshin/tunnelDesk/releases) からダウンロードできます。** コード署名がないため、「Windows によって PC が保護されました」と表示されることがあります。macOS 用インストーラーはなく、[自分でビルド](../README.md#macos-빌드)する必要があります（説明は韓国語）。
 
-最初のバージョン（0.1.0）の変更点：
+TailRemote との違い：
 
 - トンネル名に関係なく WireGuard アダプターを認識する
 - WireGuard のアドレスを優先して選択する
@@ -22,6 +22,8 @@ TunnelDesk は [TailRemote](https://github.com/LewisOrton/tailremote) をもと�
 - TunnelDesk のバージョンと、もとになった TailRemote のバージョンを両方表示する
 - オリジナルの自動更新を無効にする
 - オリジナルの TailRemote とは別にインストールし、同時に実行できる
+- ブラウザーやホストを再起動しても、接続コードでのログインを維持する
+- 接続が終わるとホストを自動でロックする機能（Windows、初期設定はオフ）
 
 ## ドキュメント
 

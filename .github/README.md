@@ -11,9 +11,9 @@
 
 ## 현재 상태
 
-첫 버전 0.1.0은 TailRemote v2.5.1을 바탕으로 합니다. **Windows 설치 파일은 [Releases](https://github.com/ghshin/tunnelDesk/releases)에서 받습니다.** 코드 서명이 없어 "Windows의 PC 보호" 창이 나올 수 있습니다. macOS용 설치 파일은 없으며 [직접 빌드](../custom/README.md#macos-빌드)해야 합니다.
+최신 버전 0.2.0은 TailRemote v2.6.0을 바탕으로 합니다. **Windows 설치 파일은 [Releases](https://github.com/ghshin/tunnelDesk/releases)에서 받습니다.** 코드 서명이 없어 "Windows의 PC 보호" 창이 나올 수 있습니다. macOS용 설치 파일은 없으며 [직접 빌드](../custom/README.md#macos-빌드)해야 합니다.
 
-첫 버전(0.1.0)에서 바뀌는 것:
+TailRemote와 다른 점:
 
 - 터널 이름과 상관없이 WireGuard 어댑터 인식
 - WireGuard 주소를 먼저 선택
@@ -22,6 +22,8 @@
 - TunnelDesk 버전과 기반이 된 TailRemote 버전을 함께 표시
 - 원본 자동 업데이트 끔
 - 원본 TailRemote와 따로 설치하고 동시에 실행
+- 브라우저나 호스트를 다시 켜도 접속 코드로 한 로그인을 유지
+- 접속이 끝나면 호스트를 자동으로 잠그는 기능(Windows, 기본 꺼짐)
 
 ## 문서
 
