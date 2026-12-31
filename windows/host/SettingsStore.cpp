@@ -742,7 +742,8 @@ std::string loadOrCreateDeviceId(const std::wstring& pathOverride) {
     std::lock_guard lock(idMu);
     if (!cached.empty()) return cached;
     auto doc = read();
-    if (custom::isSettingsFallback(doc.root())) return {}; // CUSTOM(WG-003)
+    // CUSTOM(WG-003): 읽지 못한 설정에는 저장하지 않는다. 번호가 없으면 직접 연결을 다시 켤 수 없어 임시 번호를 쓴다.
+    if (custom::isSettingsFallback(doc.root())) return cached = generateLocalKey().substr(0, 32);
     if (doc.isObject()) {
         auto existing = doc.root().str("deviceId");
         if (isValidDeviceId(existing)) {

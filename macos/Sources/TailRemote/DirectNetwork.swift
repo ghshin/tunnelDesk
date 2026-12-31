@@ -485,7 +485,14 @@ enum SettingsStore {
         lock.unlock()
 
         let saved = readDictionary(from: url)
-        if CustomRules.isSettingsFallback(saved) { return nil } // CUSTOM(WG-003)
+        // CUSTOM(WG-003): 읽지 못한 설정에는 저장하지 않는다. 번호가 없으면 직접 연결을 다시 켤 수 없어 임시 번호를 쓴다.
+        if CustomRules.isSettingsFallback(saved) {
+            lock.lock()
+            defer { lock.unlock() }
+            let temporary = cachedDeviceIDs[cacheKey] ?? UUID().uuidString.lowercased()
+            cachedDeviceIDs[cacheKey] = temporary
+            return temporary
+        }
         if let existing = saved["deviceId"] as? String,
            isValidDeviceID(existing) {
             lock.lock()
@@ -605,7 +612,8 @@ enum SettingsStore {
         repairPrivatePermissions(for: url)
         guard let data = try? Data(contentsOf: url),
               let dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            // CUSTOM(WG-003)
+            // CUSTOM(WG-003): 인증서 파일도 이 함수로 읽는다. 깨졌으면 원본처럼 새로 만들게 둔다.
+            if url.lastPathComponent == CustomRules.identityFileName { return [:] }
             return CustomRules.settingsFallback(fileExists: FileManager.default.fileExists(atPath: url.path))
         }
         return dict

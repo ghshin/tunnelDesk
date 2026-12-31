@@ -54,10 +54,24 @@ final class CustomRulesTests: XCTestCase {
         try Data("{broken".utf8).write(to: file)
         XCTAssertFalse(SettingsStore.loadDirectNetwork(from: file).enabled)
         // 앱이 시작할 때 저장하는 기기 번호가 읽지 못한 설정을 덮어쓰면 안 된다.
-        XCTAssertNil(SettingsStore.loadOrCreateDeviceID(from: file))
+        // 번호가 없으면 직접 연결을 다시 켤 수 없으므로, 저장하지 않고 앱이 끝날 때까지만 쓴다.
+        let temporaryID = SettingsStore.loadOrCreateDeviceID(from: file)
+        XCTAssertTrue(SettingsStore.isValidDeviceID(temporaryID))
+        XCTAssertEqual(SettingsStore.loadOrCreateDeviceID(from: file), temporaryID)
         XCTAssertEqual(try Data(contentsOf: file), Data("{broken".utf8))
         try SettingsStore.update(at: file) { $0["other"] = true }
         XCTAssertFalse(SettingsStore.loadDirectNetwork(from: file).enabled)
+    }
+
+    func testDamagedIdentityIsCreatedAgain() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("tunneldesk-identity-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let settings = directory.appendingPathComponent("settings.json")
+        try Data("{broken".utf8).write(to: directory.appendingPathComponent("direct-identity.json"))
+        let created = try DirectIdentity(settings: settings)
+        XCTAssertEqual(try DirectIdentity(settings: settings).hostKey, created.hostKey)
     }
 
     func testFirstTab() {

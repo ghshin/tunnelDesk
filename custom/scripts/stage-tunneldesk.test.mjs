@@ -9,6 +9,7 @@ test('앱 이름과 명령 이름을 바꾼다', () => {
   assert.equal(isolate('L"TailRemote.exe", L"tailremote.com"', HOST), 'L"TunnelDesk.exe", L"tunneldesk.com"');
   assert.equal(isolate('L"Global\\\\TailRemote.Host"', HOST), 'L"Global\\\\TunnelDesk.Host"');
   assert.equal(isolate('L"TAILREMOTE_PANEL_PORT"', HOST), 'L"TUNNELDESK_PANEL_PORT"');
+  assert.equal(isolate('"tr_sess=" + cookie', HOST), '"td_sess=" + cookie');
   assert.equal(isolate('L"._tailremote._tcp.local"', HOST), 'L"._tunneldesk._tcp.local"');
 });
 
@@ -50,6 +51,7 @@ test('설정을 함께 쓰게 만드는 환경 변수 이름을 바꾼다', () =
   const path = 'macos/Sources/TailRemote/DirectNetwork.swift';
   assert.equal(isolate('["TAILREMOTE_SETTINGS_PATH"]', path), '["TUNNELDESK_SETTINGS_PATH"]');
   assert.equal(isolate('["TAILREMOTE_ALLOW_SW_ENCODER"]', path), '["TUNNELDESK_ALLOW_SW_ENCODER"]');
+  assert.equal(isolate('["TAILREMOTE_TAILVISION"]', path), '["TUNNELDESK_TAILVISION"]');
   assert.equal(isolate('#if TAILREMOTE_RELEASE_APP', path), '#if TAILREMOTE_RELEASE_APP');
 });
 

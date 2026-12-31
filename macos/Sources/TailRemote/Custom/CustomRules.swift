@@ -39,6 +39,9 @@ enum CustomRules {
         fileExists ? ["directNetwork": ["enabled": false]] : [:]
     }
 
+    /// WG-003: DirectIdentity가 쓰는 파일 이름과 같아야 한다.
+    static let identityFileName = "direct-identity.json"
+
     /// WG-003: 앱이 저장한 설정에는 포트가 항상 있다. 읽지 못한 설정에 다른 값을 저장하면 접속 코드가 지워지고 꺼진 상태가 굳는다.
     static func isSettingsFallback(_ root: [String: Any]) -> Bool {
         guard let direct = root["directNetwork"] as? [String: Any] else { return false }
