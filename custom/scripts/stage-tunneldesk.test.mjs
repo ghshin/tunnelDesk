@@ -63,6 +63,7 @@ test('macOS 앱은 원작자의 도메인을 쓰지 않고 서비스 이름은 �
     assert.equal(isolate(text, path), text);
   }
   assert.equal(isolate('port: 7444', 'macos/Tests/A.swift'), 'port: 7444');
+  assert.equal(isolate('XCTAssertEqual(preferred, 7444)', 'macos/Tests/A.swift'), 'XCTAssertEqual(preferred, 7445)');
 });
 
 test('파일 이름도 바꾼다', () => {

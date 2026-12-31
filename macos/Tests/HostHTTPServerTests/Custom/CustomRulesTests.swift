@@ -74,6 +74,19 @@ final class CustomRulesTests: XCTestCase {
         XCTAssertEqual(try DirectIdentity(settings: settings).hostKey, created.hostKey)
     }
 
+    func testCodeLoginsAreBoundToTheCode() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("tunneldesk-logins-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let logins = CodeLogins(settings: directory.appendingPathComponent("settings.json"))
+        let tokens = (0...CodeLogins.maxLogins).map { _ in DirectSecret.generate() }
+        for token in tokens { XCTAssertTrue(logins.add(token: token, code: "A3K9M7")) }
+        XCTAssertTrue(logins.contains(token: tokens[1], code: "A3K9M7"))
+        XCTAssertFalse(logins.contains(token: tokens[1], code: "A4K9M7"))
+        XCTAssertFalse(logins.contains(token: tokens[0], code: "A3K9M7"), "가장 오래된 것부터 지운다")
+        XCTAssertFalse(try String(contentsOf: logins.settings, encoding: .utf8).contains(tokens[1]))
+    }
+
     func testFirstTab() {
         XCTAssertTrue(CustomRules.opensDirectTab(savedTab: nil))
         XCTAssertTrue(CustomRules.opensDirectTab(savedTab: "direct"))

@@ -148,9 +148,15 @@ bool issue(HostState& state, const Req& r, Res& res, std::string credentialId = 
         replyError(res, "Session creation failed.", 500);
         return false;
     }
+    // CUSTOM(APP-010): 접속 코드로 했거나 항상 신뢰하는 HTTP 로그인은 브라우저를 꺼도 유지한다.
+    const bool kept = !r.isTls && !once &&
+        (credentialId.empty()
+             ? state.auth.codeLogins.add(digest(custom::CodeLogins::secret(cookie, state.directCfg.token)))
+             : std::any_of(state.auth.trusted.begin(), state.auth.trusted.end(),
+                           [&](const auto& c) { return c.cookieDigest == id; }));
     state.auth.grants[id] = {std::move(credentialId), {}, once, r.isTls};
     res.set_header("Set-Cookie", "tr_sess=" + cookie + "; Path=/; HttpOnly; SameSite=Strict" +
-                                  (r.isTls ? "; Secure" : ""));
+                                  (r.isTls ? "; Secure" : "") + (kept ? custom::kKeptCookie : "")); // CUSTOM(APP-010)
     return true;
 }
 
@@ -243,6 +249,7 @@ std::string directPeerIP(const Req& req) {
 
 bool DirectAuth::load(const std::wstring& dir) {
     credentialsPath = fs::join(dir, L"trusted.json");
+    codeLogins.load(dir); // CUSTOM(APP-010)
     std::string data;
     if (!settings::readPrivateFile(credentialsPath, data)) return false;
     if (data.empty()) return true;
@@ -326,7 +333,13 @@ void registerDirectAuth(http::Server& srv, HostState& state) {
         if (!auth) {
             std::string cookie;
             if (extractDirectCookie(r, cookie) && settings::isValidLocalKey(cookie)) {
-                auto it = state.auth.grants.find(digest(cookie));
+                // CUSTOM(APP-010): 호스트를 다시 켠 뒤 처음 온 쿠키면 저장한 로그인에서 찾는다.
+                const auto id = digest(cookie);
+                if (!state.auth.grants.contains(id) &&
+                    state.auth.codeLogins.contains(digest(custom::CodeLogins::secret(cookie, state.directCfg.token)))) {
+                    state.auth.grants[id] = {};
+                }
+                auto it = state.auth.grants.find(id);
                 if (it != state.auth.grants.end() && (!it->second.secure || r.isTls)) {
                     r.authorizationId = it->first;
                     if (r.path == "/api/offer" && it->second.once && !it->second.sessionId.empty()) {

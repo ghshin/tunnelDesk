@@ -283,7 +283,7 @@ class HTTPContract(unittest.TestCase):
         self.assertIn(response[0], (200, 302), response)
         header = response[1]['set-cookie']
         self.assertRegex(header, r'^tr_sess=[a-f0-9]{64}; Path=/; HttpOnly; SameSite=Strict' +
-                         ('; Secure' if tls else '') + '$')
+                         ('; Secure' if tls else '(; Max-Age=31536000)?') + '$')  # CUSTOM(APP-010)
         return {'Cookie': header.split(';')[0]}
     def login(self, port, code, tls=False):
         return self.session(self.api(port, "auth", {"method":"code","code":code}, tls), tls)

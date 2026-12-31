@@ -69,6 +69,7 @@ jobs:
           host="$(cygpath -w "$PWD/dist/tunneldesk/output/build-x64/Release/tunneldesk-http-test.exe")"
           python dist/tunneldesk/source/tests/windows/test_http_contract.py --host "$host"
           python dist/tunneldesk/source/tests/custom/test_i18n_http.py --host "$host"
+          python dist/tunneldesk/source/tests/custom/test_code_login_http.py --host "$host"
       - name: 설치와 제거
         shell: pwsh
         run: ./custom/scripts/test-installer.ps1 (Get-Item dist/tunneldesk/package/*-setup.exe).FullName

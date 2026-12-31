@@ -88,3 +88,13 @@
 - 확인: GitHub Actions에서 제거한 뒤 설치 폴더와 삭제 예약이 남지 않는지 확인한다(`custom/scripts/test-installer.ps1`)
 - 구현 참고: 원본의 단위 테스트는 `CREATE_NO_WINDOW`로만 실행해 이 문제를 잡지 못한다. 재부팅 후 삭제는 정리 작업을 시작하지 못했을 때만 예약한다. 정리 작업이 시작된 뒤 삭제에 실패하면 파일이 남을 수 있다. v2.5.1에도 같은 문제가 있다.
 - 제거 조건: 원본이 예약을 남기지 않거나 설치할 때 취소한다
+
+## APP-010 — 접속 코드로 한 로그인을 유지
+
+- 상태: 적용
+- 파일: `windows/host/direct/DirectAuth.h`, `windows/host/direct/DirectAuth.cpp`, `windows/host/SettingsStore.cpp`, `macos/Sources/TailRemote/ServerDirectAuth.swift`, `tests/windows/test_http_contract.py`, `macos/Tests/HostHTTPServerTests/Direct/UnifiedAuthTests.swift`
+- 이유: 원본 v2.6.0은 쿠키에 기간을 두지 않고 로그인을 메모리에만 두어, viewer나 호스트를 다시 켤 때마다 접속 코드를 넣어야 한다. v2.5.1까지는 1년 유지됐다. **항상 신뢰**로 승인한 HTTP 로그인도 브라우저를 끄면 풀린다.
+- 확인: 저장한 로그인을 다시 읽고, 접속 코드를 바꾸면 모두 풀리는 테스트(`tests/custom/test_code_login_http.py`, 단위 테스트)
+- 구현 참고: 쿠키와 접속 코드를 묶은 해시만 저장한다. 코드를 바꾸면 해시가 달라져 예전 로그인이 저절로 풀리므로 따로 지우지 않는다. 최근 32개만 둔다. Windows는 설정 폴더의 `code-logins.txt`, macOS는 `settings.json`의 `directCodeLogins`에 저장한다. HTTPS로 한 로그인은 원본 그대로 둔다.
+- 알려진 한계: 기기 하나만 로그아웃시킬 수 없다. 접속 코드를 바꾸면 접속 코드로 로그인한 기기가 모두 풀린다. **항상 신뢰**로 승인한 기기는 Windows에서 코드를 바꿔도 남으며(원본 동작), 호스트에서 따로 지워야 한다.
+- 제거 조건: 원본이 로그인을 유지하는 설정을 넣는다

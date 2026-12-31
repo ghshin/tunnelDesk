@@ -26,7 +26,7 @@ extension HostHTTPServer {
                     if let retry = rateLimitRetryAfter(ip) { return rateLimitedResponse(retryAfter: retry) }
                     if DirectNetworkConfig.tokenMatches(code, expected: directConfig.token) {
                         clearAuthFailures(ip)
-                        fields["set-cookie"] = auth.issue(DirectAuthorization(secure: request.isTLS))
+                        fields["set-cookie"] = issueCodeLogin(secure: request.isTLS) // CUSTOM(APP-010)
                     } else { recordAuthFailure(ip) }
                 }
                 return HostResponse(status: 302, headers: fields)
@@ -60,6 +60,9 @@ extension HostHTTPServer {
                 grant = session
             } else if token.utf8.count == 64, let id = credentials.browserID(hash) {
                 grant = DirectAuthorization(credentialID: id)
+                auth.sessions[hash] = grant
+            } else if token.utf8.count == 64, codeLogins.contains(token: token, code: directConfig.token) { // CUSTOM(APP-010)
+                grant = DirectAuthorization()
                 auth.sessions[hash] = grant
             } else {
                 recordAuthFailure(ip)
@@ -103,7 +106,9 @@ extension HostHTTPServer {
             return .error("Authentication failed.", status: 401, authRequired: true)
         }
         clearAuthFailures(ip)
-        let cookie = auth.issue(DirectAuthorization(credentialID: credentialID, secure: secure))
+        // CUSTOM(APP-010)
+        let cookie = credentialID == nil ? issueCodeLogin(secure: secure)
+            : auth.issue(DirectAuthorization(credentialID: credentialID, secure: secure))
         return try .json(["ok": true], extraHeaders: ["Set-Cookie": cookie])
     }
 
@@ -163,7 +168,8 @@ extension HostHTTPServer {
             }
         }
         let grant = DirectAuthorization(credentialID: id, once: choice == .once, secure: secure)
-        return try .json(response, extraHeaders: ["Set-Cookie": auth.issue(grant, token: token)])
+        let kept = choice == .persistent && !secure ? CodeLogins.keptCookie : "" // CUSTOM(APP-010)
+        return try .json(response, extraHeaders: ["Set-Cookie": auth.issue(grant, token: token) + kept])
     }
 
     private func makeClearDirectCookie() -> String {

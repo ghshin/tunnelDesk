@@ -64,7 +64,8 @@ export const isolatePath = (path) => (startsWithAny(path, RENAMED_ROOTS) ? renam
 
 export function isolate(text, path) {
   if (!isRenamed(path) || !TEXT_EXTENSIONS.has(extname(path))) return text;
-  const withLocalPorts = rename(text).replace(/(?<!\d)1758[12](?!\d)/g, (port) => LOCAL_PORTS[port]);
+  const withLocalPorts = rename(text).replace(/(?<!\d)1758[12](?!\d)/g, (port) => LOCAL_PORTS[port])
+    .replace('XCTAssertEqual(preferred, 7444)', 'XCTAssertEqual(preferred, 7445)'); // 기본 포트를 확인하는 원본 테스트
   // macOS가 두 앱의 가상 디스플레이를 같은 모니터로 보지 않도록 일련번호를 다르게 한다.
   if (path === MAC_DISPLAY_SOURCE) return withLocalPorts.replace('serialNum = 1;', 'serialNum = 2;');
   return startsWithAny(path, DIRECT_PORT_ROOTS)

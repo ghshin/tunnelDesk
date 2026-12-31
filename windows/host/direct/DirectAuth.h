@@ -1,6 +1,7 @@
 #pragma once
 #include "DirectTls.h"
 #include "SmallContainers.h"
+#include "custom/CodeLogins.h" // CUSTOM(APP-010)
 #include <chrono>
 #include <string>
 #include <vector>
@@ -26,6 +27,7 @@ struct DirectAuth {
     std::vector<std::string> denied;
     FlatMap<std::string, Grant> grants;
     Pair pair;
+    custom::CodeLogins codeLogins; // CUSTOM(APP-010)
     Clock::time_point traySeen{};
     DWORD trayPid = 0;
 

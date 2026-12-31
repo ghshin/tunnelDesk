@@ -427,7 +427,8 @@ bool restoreServiceUserAccess() {
     if (dir.empty()) return false;
     if (GetFileAttributesW(dir.c_str()) != INVALID_FILE_ATTRIBUTES) {
         if (!securePathHandle(dir, true, true, &sid)) return false;
-        for (const auto& file : {path, fs::join(dir, L"local.key"), fs::join(dir, L"direct.key"), fs::join(dir, L"trusted.json")}) {
+        for (const auto& file : {path, fs::join(dir, L"local.key"), fs::join(dir, L"direct.key"), fs::join(dir, L"trusted.json"),
+                                 fs::join(dir, L"code-logins.txt")}) { // CUSTOM(APP-010)
             if (GetFileAttributesW(file.c_str()) != INVALID_FILE_ATTRIBUTES &&
                 !securePathHandle(file, false, true, &sid)) return false;
         }

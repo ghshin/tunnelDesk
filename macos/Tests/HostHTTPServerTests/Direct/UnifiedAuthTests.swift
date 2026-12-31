@@ -221,13 +221,19 @@ final class UnifiedAuthTests: XCTestCase {
         XCTAssertEqual(Set(trusted.json.keys), ["ok", "scope"])
         XCTAssertEqual(trusted.json["scope"] as? String, "persistent")
         let cookie = try trusted.sessionCookie()
-        XCTAssertEqual(trusted.headers["set-cookie"], cookie + "; Path=/; HttpOnly; SameSite=Strict")
+        XCTAssertEqual(trusted.headers["set-cookie"], cookie + "; Path=/; HttpOnly; SameSite=Strict" + CodeLogins.keptCookie) // CUSTOM(APP-010)
         let code = try await call("auth", ["method": "code", "code": "A3K9M7"])
         XCTAssertNotEqual(try code.sessionCookie(), cookie)
         await server.stop()
         try await start()
         let browser = try await call("device", cookie: cookie)
         XCTAssertEqual(browser.status, 200)
+        // CUSTOM(APP-010)
+        let coded = try await call("device", cookie: code.sessionCookie())
+        XCTAssertEqual(coded.status, 200)
+        try await server.configureDirect(DirectNetworkConfig(enabled: true, port: port, token: "A4K9M7"))
+        let rotated = try await call("device", cookie: code.sessionCookie())
+        XCTAssertEqual(rotated.status, 401)
     }
 
     func offer() async throws -> [String: Any] {
