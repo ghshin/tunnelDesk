@@ -12,8 +12,9 @@ PACK = '{"conn.connect":"연결"}'.encode()
 
 
 class HostedTranslations(unittest.TestCase):
-    # 원본 테스트를 상속하면 36개가 다시 실행되므로 필요한 도구만 빌린다.
+    # 원본 테스트를 상속하면 모두 다시 실행되므로 필요한 도구만 빌린다.
     setUp = contract.HTTPContract.setUp
+    start_host = contract.HTTPContract.start_host
     stop_host = contract.HTTPContract.stop_host
     wait = contract.HTTPContract.wait
     header = contract.HTTPContract.header

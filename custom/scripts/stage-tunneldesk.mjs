@@ -10,7 +10,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const STAGED_PATHS = [
-  'windows', 'macos', 'web', 'shared', 'tailrtc', 'scripts', 'tests/windows', 'tests/media', 'tests/custom',
+  'windows', 'macos', 'web', 'shared', 'tailrtc', 'tailvision', 'scripts', 'tests/windows', 'tests/media', 'tests/custom',
   'custom/version.json', 'LICENSE', 'THIRD_PARTY_LICENSES.md', 'CHANGELOG.md',
 ];
 const RENAMED_ROOTS = ['windows/', 'macos/', 'web/', 'tests/windows/'];
@@ -36,11 +36,11 @@ const KEPT_NAMES = [
   String.raw`"service", "tailremote"`,
   String.raw`"service"\) == "tailremote"`,
   String.raw`\['service'\], *'tailremote'`,
-  '"service": "tailremote"',
+  '"service": ?"tailremote"',
   "'service': 'tailremote'",
   String.raw`\["service"\] as\? String == "tailremote"`,
 ];
-const NAME_PATTERN = new RegExp(`${KEPT_NAMES.join('|')}|com\\.reddawn\\.tailremote|TAILREMOTE_(?:PANEL_PORT|SETTINGS_PATH|ALLOW_SW_ENCODER)|TailRemote|tailremote`, 'g');
+const NAME_PATTERN = new RegExp(`${KEPT_NAMES.join('|')}|com\\.reddawn\\.tailremote|TAILREMOTE_(?:PANEL_PORT|SETTINGS_PATH|ALLOW_SW_ENCODER|TAILVISION)|TailRemote|tailremote|\\btr_sess\\b`, 'g');
 // 원작자의 도메인 대신 내 GitHub 계정으로 macOS 앱을 구분한다.
 const NEW_NAMES = {
   'com.reddawn.tailremote': 'io.github.ghshin.tunneldesk',
@@ -48,6 +48,9 @@ const NEW_NAMES = {
   TAILREMOTE_PANEL_PORT: 'TUNNELDESK_PANEL_PORT',
   TAILREMOTE_SETTINGS_PATH: 'TUNNELDESK_SETTINGS_PATH',
   TAILREMOTE_ALLOW_SW_ENCODER: 'TUNNELDESK_ALLOW_SW_ENCODER',
+  TAILREMOTE_TAILVISION: 'TUNNELDESK_TAILVISION',
+  // 쿠키는 포트를 구분하지 않아 이름이 같으면 두 앱의 로그인이 서로 풀린다. 원본이 길이를 세므로 글자 수를 유지한다.
+  tr_sess: 'td_sess',
 };
 const MAC_DISPLAY_SOURCE = 'macos/Sources/VirtualDisplay/TVVirtualMonitor.m';
 const LOCAL_PORTS = { 17581: '17591', 17582: '17592' };
@@ -61,7 +64,8 @@ export const isolatePath = (path) => (startsWithAny(path, RENAMED_ROOTS) ? renam
 
 export function isolate(text, path) {
   if (!isRenamed(path) || !TEXT_EXTENSIONS.has(extname(path))) return text;
-  const withLocalPorts = rename(text).replace(/(?<!\d)1758[12](?!\d)/g, (port) => LOCAL_PORTS[port]);
+  const withLocalPorts = rename(text).replace(/(?<!\d)1758[12](?!\d)/g, (port) => LOCAL_PORTS[port])
+    .replace('XCTAssertEqual(preferred, 7444)', 'XCTAssertEqual(preferred, 7445)'); // 기본 포트를 확인하는 원본 테스트
   // macOS가 두 앱의 가상 디스플레이를 같은 모니터로 보지 않도록 일련번호를 다르게 한다.
   if (path === MAC_DISPLAY_SOURCE) return withLocalPorts.replace('serialNum = 1;', 'serialNum = 2;');
   return startsWithAny(path, DIRECT_PORT_ROOTS)

@@ -54,10 +54,41 @@ final class CustomRulesTests: XCTestCase {
         try Data("{broken".utf8).write(to: file)
         XCTAssertFalse(SettingsStore.loadDirectNetwork(from: file).enabled)
         // 앱이 시작할 때 저장하는 기기 번호가 읽지 못한 설정을 덮어쓰면 안 된다.
-        XCTAssertNil(SettingsStore.loadOrCreateDeviceID(from: file))
+        // 번호가 없으면 직접 연결을 다시 켤 수 없으므로, 저장하지 않고 앱이 끝날 때까지만 쓴다.
+        let temporaryID = SettingsStore.loadOrCreateDeviceID(from: file)
+        XCTAssertTrue(SettingsStore.isValidDeviceID(temporaryID))
+        XCTAssertEqual(SettingsStore.loadOrCreateDeviceID(from: file), temporaryID)
         XCTAssertEqual(try Data(contentsOf: file), Data("{broken".utf8))
         try SettingsStore.update(at: file) { $0["other"] = true }
         XCTAssertFalse(SettingsStore.loadDirectNetwork(from: file).enabled)
+    }
+
+    func testDamagedIdentityIsCreatedAgain() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("tunneldesk-identity-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let settings = directory.appendingPathComponent("settings.json")
+        try Data("{broken".utf8).write(to: directory.appendingPathComponent("direct-identity.json"))
+        let created = try DirectIdentity(settings: settings)
+        XCTAssertEqual(try DirectIdentity(settings: settings).hostKey, created.hostKey)
+    }
+
+    func testCodeLoginsAreBoundToTheCode() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("tunneldesk-logins-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let logins = CodeLogins(settings: directory.appendingPathComponent("settings.json"))
+        let tokens = (0...CodeLogins.maxLogins).map { _ in DirectSecret.generate() }
+        for token in tokens { XCTAssertTrue(logins.add(token: token, code: "A3K9M7")) }
+        XCTAssertTrue(logins.contains(token: tokens[1], code: "A3K9M7"))
+        XCTAssertFalse(logins.contains(token: tokens[1], code: "A4K9M7"))
+        XCTAssertFalse(logins.contains(token: tokens[0], code: "A3K9M7"), "가장 오래된 것부터 지운다")
+        XCTAssertFalse(try String(contentsOf: logins.settings, encoding: .utf8).contains(tokens[1]))
+
+        try Data("{broken".utf8).write(to: logins.settings)
+        XCTAssertFalse(logins.add(token: tokens[1], code: "A3K9M7"))
+        XCTAssertEqual(try Data(contentsOf: logins.settings), Data("{broken".utf8))
     }
 
     func testFirstTab() {

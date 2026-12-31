@@ -1,6 +1,8 @@
 #include "DirectNetwork.h"
 #include "I18n.h"
 #include "custom/TunnelDesk.h"
+#include "custom/CodeLogins.h"
+#include "HostInternal.h"
 #include "updater/Updater.h"
 #include <winsock2.h>
 #include <iphlpapi.h>
@@ -91,6 +93,32 @@ int testDirectNetworkDefault() {
     return 0;
 }
 
+int testCodeLoginsSurviveRestart() {
+    wchar_t temp[MAX_PATH];
+    CHECK(GetTempPathW(ARRAYSIZE(temp), temp));
+    const auto dir = std::wstring(temp) + L"tunneldesk-logins-" + std::to_wstring(GetCurrentProcessId());
+    CHECK(CreateDirectoryW(dir.c_str(), nullptr));
+    const std::string first(64, 'a'), second(64, 'b');
+
+    custom::CodeLogins unloaded;
+    CHECK(!unloaded.add(first)); // 저장할 곳이 없으면 유지한다고 알리지 않는다
+    host_detail::DirectAuth before;
+    CHECK(before.load(dir));
+    CHECK(!before.codeLogins.contains(first));
+    CHECK(before.codeLogins.add(first));
+
+    host_detail::DirectAuth after;
+    CHECK(after.load(dir));
+    CHECK(after.codeLogins.contains(first));
+    CHECK(!after.codeLogins.contains(second));
+    CHECK(!after.codeLogins.contains(""));
+    CHECK(!after.codeLogins.contains(first.substr(1)));
+
+    CHECK(DeleteFileW((dir + L"\\code-logins.txt").c_str()));
+    CHECK(RemoveDirectoryW(dir.c_str()));
+    return 0;
+}
+
 int testFirstTab() {
     CHECK(custom::opensDirectTab(nullptr));
     CHECK(custom::opensDirectTab(L"direct"));
@@ -145,7 +173,7 @@ int testRealAdapters() {
 
 int main() {
     for (auto test : {testWireGuardDetection, testWireGuardComesFirst, testNameLookupsKeepLanAddress, testChosenAddressSurvivesReorder,
-                      testDirectNetworkDefault, testFirstTab, testUpstreamUpdatesAreOff,
+                      testDirectNetworkDefault, testCodeLoginsSurviveRestart, testFirstTab, testUpstreamUpdatesAreOff,
                       testNameAndVersions, testRealAdapters}) {
         if (test() != 0) return 1;
     }

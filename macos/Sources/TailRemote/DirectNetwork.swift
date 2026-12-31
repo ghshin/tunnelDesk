@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 import Security
+import Network
 
 struct DirectNetworkConfig: Equatable, Sendable {
     static let defaultPort: UInt16 = 7444
@@ -76,10 +77,7 @@ struct DirectNetworkConfig: Equatable, Sendable {
     }
 
     static func tokenMatches(_ candidate: String, expected: String) -> Bool {
-        if isShortToken(expected) {
-            return constantTimeEqual(normalizeShortCandidate(candidate), expected)
-        }
-        return constantTimeEqual(candidate, expected)
+        isShortToken(expected) && constantTimeEqual(normalizeShortCandidate(candidate), expected)
     }
 
     static func constantTimeEqual(_ a: String, _ b: String) -> Bool {
@@ -120,13 +118,7 @@ enum DirectNetwork {
         if value.hasPrefix("["), value.hasSuffix("]") {
             value = String(value.dropFirst().dropLast())
         }
-        if value.lowercased().hasPrefix("::ffff:") {
-            let tail = String(value.dropFirst(7))
-            let parts = tail.split(separator: ".")
-            if parts.count == 4, parts.allSatisfy({ Int($0).map({ (0...255).contains($0) }) ?? false }) {
-                return tail
-            }
-        }
+        if let ip = IPv6Address(value), ip.isIPv4Mapped, let v4 = ip.asIPv4 { return v4.debugDescription }
         return value
     }
 
@@ -230,17 +222,12 @@ enum DirectNetwork {
     }
 
     static func shareURL(ip: String, port: UInt16, token: String) -> String {
-        if DirectNetworkConfig.isShortToken(token) {
-            return "http://\(ip):\(port)/t/\(token)"
-        }
-        return "http://\(ip):\(port)/?token=\(token)"
+        "http://\(ip):\(port)/t/\(token)"
     }
 
-    static func qrURL(ip: String, port: UInt16, token: String) -> String {
-        if DirectNetworkConfig.isShortToken(token) {
-            return "HTTP://\(ip):\(port)/T/\(token)"
-        }
-        return shareURL(ip: ip, port: port, token: token)
+    static func qrURL(ip: String, port: UInt16, token: String) -> String? {
+        let path = token.isEmpty ? "pair" : token
+        return "http://\(ip):\(port)/T/\(path)"
     }
 
     static func baseURL(ip: String, port: UInt16) -> String {
@@ -498,7 +485,14 @@ enum SettingsStore {
         lock.unlock()
 
         let saved = readDictionary(from: url)
-        if CustomRules.isSettingsFallback(saved) { return nil } // CUSTOM(WG-003)
+        // CUSTOM(WG-003): 읽지 못한 설정에는 저장하지 않는다. 번호가 없으면 직접 연결을 다시 켤 수 없어 임시 번호를 쓴다.
+        if CustomRules.isSettingsFallback(saved) {
+            lock.lock()
+            defer { lock.unlock() }
+            let temporary = cachedDeviceIDs[cacheKey] ?? UUID().uuidString.lowercased()
+            cachedDeviceIDs[cacheKey] = temporary
+            return temporary
+        }
         if let existing = saved["deviceId"] as? String,
            isValidDeviceID(existing) {
             lock.lock()
@@ -618,7 +612,8 @@ enum SettingsStore {
         repairPrivatePermissions(for: url)
         guard let data = try? Data(contentsOf: url),
               let dict = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
-            // CUSTOM(WG-003)
+            // CUSTOM(WG-003): 인증서 파일도 이 함수로 읽는다. 깨졌으면 원본처럼 새로 만들게 둔다.
+            if url.lastPathComponent == CustomRules.identityFileName { return [:] }
             return CustomRules.settingsFallback(fileExists: FileManager.default.fileExists(atPath: url.path))
         }
         return dict

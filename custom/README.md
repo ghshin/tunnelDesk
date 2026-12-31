@@ -55,6 +55,7 @@ pwsh custom/scripts/build-windows.ps1 -Tests
   HOST='C:\절대\경로\dist\tunneldesk\output\build-x64\Release\tunneldesk-http-test.exe'
   python dist/tunneldesk/source/tests/windows/test_http_contract.py --host "$HOST"
   python dist/tunneldesk/source/tests/custom/test_i18n_http.py --host "$HOST"
+  python dist/tunneldesk/source/tests/custom/test_code_login_http.py --host "$HOST"
   ```
 - 설치 파일은 `-Package`를 붙이면 `dist\tunneldesk\package\TunnelDesk-<버전>-windows-x64-setup.exe`로 만들어진다. Python 3이나 [uv](https://docs.astral.sh/uv/)가 필요하다. Release 폴더의 `TunnelDesk.Setup.exe`는 내용이 빈 껍데기이므로 쓰지 않는다.
 - 설치하면 실행 중인 TunnelDesk를 끝내고 `C:\Program Files\TunnelDesk`에 설치한다. 로그인 전 접속(Windows 서비스)은 설치 화면에서 끌 수 있다.

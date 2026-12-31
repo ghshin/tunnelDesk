@@ -69,6 +69,7 @@ jobs:
           host="$(cygpath -w "$PWD/dist/tunneldesk/output/build-x64/Release/tunneldesk-http-test.exe")"
           python dist/tunneldesk/source/tests/windows/test_http_contract.py --host "$host"
           python dist/tunneldesk/source/tests/custom/test_i18n_http.py --host "$host"
+          python dist/tunneldesk/source/tests/custom/test_code_login_http.py --host "$host"
       - name: 설치와 제거
         shell: pwsh
         run: ./custom/scripts/test-installer.ps1 (Get-Item dist/tunneldesk/package/*-setup.exe).FullName
@@ -93,4 +94,10 @@ jobs:
         if: inputs.upstream_tag
         run: ./custom/scripts/ci-merge-upstream.sh
       - name: 빌드와 테스트
-        run: ./custom/scripts/build-macos.sh --tests --no-install
+        shell: bash
+        run: |
+          ./custom/scripts/build-macos.sh --tests --no-install 2>&1 | tee "$RUNNER_TEMP/build.log" && exit 0
+          # 로그인하지 않아도 원인을 볼 수 있게 실패한 줄을 주석 하나로 남긴다.
+          grep -E 'error:|Fatal error|failed|남았습니다|변환 규칙' "$RUNNER_TEMP/build.log" | sort -u | head -40 |
+            sed 's/%/%25/g' | awk 'BEGIN { printf "::error::" } { printf "%s%%0A", $0 } END { print "" }'
+          exit 1

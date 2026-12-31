@@ -31,8 +31,8 @@
 - 파일: `windows/host/DirectNetwork.cpp`, `windows/host/SettingsStore.cpp`, `windows/panel/PanelLayout.cpp`, `macos/Sources/TailRemote/DirectNetwork.swift`, `macos/Sources/TailRemote/UI/HubViewModel.swift`
 - 이유: 원본은 Tailscale이 설치돼 있으면 Direct Network를 끈 채 시작한다. 탭은 설치 여부와 무관하게 저장값이 없으면 Tailscale을 먼저 보여준다.
 - 확인: 저장된 설정이 없으면 켜지고, 사용자가 끈 설정은 유지되는 단위 테스트
-- 구현 참고: 원본 테스트가 `parseDirectConfig`의 기본값을 확인하므로 그 함수는 두고 호출하는 쪽만 바꿨다. 설정 파일이 있는데 읽지 못하면 켜지 않고, 원본이 시작할 때 저장하는 `deviceId`도 쓰지 않는다. 저장하면 접속 코드가 지워지고 꺼진 상태가 파일에 남는다.
-- 알려진 한계: 설치 프로그램 없이 실행하면 방화벽 규칙이 자동으로 생기지 않고 오류도 표시되지 않는다. 접속이 안 되면 앱에서 직접 연결을 껐다가 다시 켜고 관리자 권한을 허용한다.
+- 구현 참고: 원본 테스트가 `parseDirectConfig`의 기본값을 확인하므로 그 함수는 두고 호출하는 쪽만 바꿨다. 설정 파일이 있는데 읽지 못하면 켜지 않고, 원본이 시작할 때 만드는 `deviceId`도 저장하지 않는다. 저장하면 접속 코드가 지워지고 꺼진 상태가 파일에 남는다. v2.6.0부터는 `deviceId`가 없으면 직접 연결을 켤 수 없어서, 이때는 앱이 끝날 때까지만 쓰는 번호를 만든다. 직접 연결 설정을 저장할 때까지는 실행할 때마다 번호가 바뀐다. macOS의 `direct-identity.json`도 같은 함수로 읽으므로, 깨졌을 때 새로 만들 수 있게 이 파일은 제외한다.
+- 알려진 한계: 설치 프로그램 없이 실행하면 방화벽 규칙이 자동으로 생기지 않고 오류도 표시되지 않는다. 접속이 안 되면 앱에서 직접 연결을 껐다가 다시 켜고 관리자 권한을 허용한다. macOS는 직접 연결 탭이 열려 있고 Tailscale에 한 번도 연결되지 않았으면 Tailscale에 자동으로 다시 연결하지 않는다(v2.6.0부터). Tailscale 탭을 열면 연결한다.
 - 제거 조건: 원본에 기본 접속 방식을 고르는 설정이 생긴다
 
 ## APP-001 — 앱 이름과 버전 표시
@@ -89,10 +89,12 @@
 - 구현 참고: 원본의 단위 테스트는 `CREATE_NO_WINDOW`로만 실행해 이 문제를 잡지 못한다. 재부팅 후 삭제는 정리 작업을 시작하지 못했을 때만 예약한다. 정리 작업이 시작된 뒤 삭제에 실패하면 파일이 남을 수 있다. v2.5.1에도 같은 문제가 있다.
 - 제거 조건: 원본이 예약을 남기지 않거나 설치할 때 취소한다
 
-## APP-008 — 끊긴 다운로드의 파일을 바로 닫음 (macOS)
+## APP-010 — 접속 코드로 한 로그인을 유지
 
 - 상태: 적용
-- 파일: `macos/Sources/TailRemote/TailHTTP.swift`
-- 이유: 다운로드 중에 상대가 연결을 끊으면 가끔 전송이 멈춘 채 남아 파일이 열려 있다. 10초 넘게 열려 있는 것을 확인했고, 코드상 전송 제한 시간(기본 300초)까지 이어질 수 있다. 원본은 작업만 취소하는데, 전송 완료를 기다리는 중에는 취소가 전달되지 않는다. 연결도 취소하면 대기가 풀린다. 연결이 실패한 뒤에도 전송 완료 알림이 가끔 오지 않는 이유는 모른다.
-- 확인: 원본 테스트 `testStalledDownloadAllowsOtherConnectionsAndReleasesFile`을 동시에 12개씩 반복한다. v2.5.1에서 고치기 전에는 60번 중 18번 실패했고, 고친 뒤에는 120번 모두 통과했다. 한 번만 실행하면 대개 통과하므로 이 수정이 빠져도 모를 수 있다.
-- 제거 조건: 원본이 실패한 연결을 취소한다
+- 파일: `windows/host/direct/DirectAuth.h`, `windows/host/direct/DirectAuth.cpp`, `windows/host/SettingsStore.cpp`, `macos/Sources/TailRemote/ServerDirectAuth.swift`, `tests/windows/test_http_contract.py`, `macos/Tests/HostHTTPServerTests/Direct/UnifiedAuthTests.swift`
+- 이유: 원본 v2.6.0은 쿠키에 기간을 두지 않고 로그인을 메모리에만 두어, viewer나 호스트를 다시 켤 때마다 접속 코드를 넣어야 한다. v2.5.1까지는 1년 유지됐다. **항상 신뢰**로 승인한 HTTP 로그인도 브라우저를 끄면 풀린다.
+- 확인: 저장한 로그인을 다시 읽고, 접속 코드를 바꾸면 모두 풀리는 테스트(`tests/custom/test_code_login_http.py`, 단위 테스트)
+- 구현 참고: 쿠키와 접속 코드를 묶은 해시만 저장한다. 코드를 바꾸면 해시가 달라져 예전 로그인이 저절로 풀리므로 따로 지우지 않는다. 최근 32개만 둔다. Windows는 설정 폴더의 `code-logins.txt`, macOS는 `settings.json`의 `directCodeLogins`에 저장한다. HTTPS로 한 로그인은 원본 그대로 둔다.
+- 알려진 한계: 확실히 로그아웃시키려면 접속 코드를 바꾼다. 접속 코드로 로그인한 기기가 모두 풀리고, 기기 하나만 고를 수는 없다. 직접 연결을 껐다 켜거나, 승인 창에서 거부한 뒤 호스트를 다시 시작하면 예전 로그인이 다시 통한다. **항상 신뢰**로 승인한 기기는 두 운영체제 모두 코드를 바꿔도 남으며(원본 동작), `direct revoke` 명령으로 지운다. 1년은 브라우저가 지키는 기간이고 호스트는 만료를 검사하지 않는다. 같은 기기가 로그인을 32번 되풀이하면 다른 기기의 기록이 밀려난다.
+- 제거 조건: 원본이 로그인을 유지하는 설정을 넣는다

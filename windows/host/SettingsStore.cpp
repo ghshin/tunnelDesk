@@ -427,7 +427,8 @@ bool restoreServiceUserAccess() {
     if (dir.empty()) return false;
     if (GetFileAttributesW(dir.c_str()) != INVALID_FILE_ATTRIBUTES) {
         if (!securePathHandle(dir, true, true, &sid)) return false;
-        for (const auto& file : {path, fs::join(dir, L"local.key")}) {
+        for (const auto& file : {path, fs::join(dir, L"local.key"), fs::join(dir, L"direct.key"), fs::join(dir, L"trusted.json"),
+                                 fs::join(dir, L"code-logins.txt")}) { // CUSTOM(APP-010)
             if (GetFileAttributesW(file.c_str()) != INVALID_FILE_ATTRIBUTES &&
                 !securePathHandle(file, false, true, &sid)) return false;
         }
@@ -546,6 +547,22 @@ bool update(const std::function<void(MutJsonVal)>& mutate, std::string* err) {
         return false;
     }
     return true;
+}
+
+bool readPrivateFile(const std::wstring& path, std::string& data) {
+    std::lock_guard lock(gSettingsMutex);
+    if (path.empty() || isPathReparsePoint(fs::parentPath(path))) return false;
+    if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES)
+        return GetLastError() == ERROR_FILE_NOT_FOUND;
+    if (!securePathHandle(path, false, true)) return false;
+    data = readFileBytes(path);
+    return !data.empty();
+}
+
+bool writePrivateFile(const std::wstring& path, std::string_view data) {
+    std::lock_guard lock(gSettingsMutex);
+    return !path.empty() && !isPathReparsePoint(fs::parentPath(path)) &&
+           writeAtomicNoReparse(path, data, "Direct identity", nullptr) && securePathHandle(path, false, true);
 }
 
 std::string generateLocalKey() {
@@ -711,13 +728,23 @@ bool isValidDeviceId(std::string_view id) {
     return true;
 }
 
-std::string loadOrCreateDeviceId() {
+std::string loadOrCreateDeviceId(const std::wstring& pathOverride) {
+    if (!pathOverride.empty()) {
+        std::string id;
+        if (!readPrivateFile(pathOverride, id)) return {};
+        if (id.empty()) {
+            id = generateLocalKey().substr(0, 32);
+            if (id.empty() || !writePrivateFile(pathOverride, id)) return {};
+        }
+        return isValidDeviceId(id) ? id : std::string{};
+    }
     static std::mutex idMu;
     static std::string cached;
     std::lock_guard lock(idMu);
     if (!cached.empty()) return cached;
     auto doc = read();
-    if (custom::isSettingsFallback(doc.root())) return {}; // CUSTOM(WG-003)
+    // CUSTOM(WG-003): 읽지 못한 설정에는 저장하지 않는다. 번호가 없으면 직접 연결을 다시 켤 수 없어 임시 번호를 쓴다.
+    if (custom::isSettingsFallback(doc.root())) return cached = generateLocalKey().substr(0, 32);
     if (doc.isObject()) {
         auto existing = doc.root().str("deviceId");
         if (isValidDeviceId(existing)) {
