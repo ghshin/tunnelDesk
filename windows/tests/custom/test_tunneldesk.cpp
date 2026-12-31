@@ -1,5 +1,7 @@
 #include "DirectNetwork.h"
 #include "I18n.h"
+#include "cli/Cli.h"
+#include "custom/AutoLock.h"
 #include "custom/TunnelDesk.h"
 #include "custom/CodeLogins.h"
 #include "HostInternal.h"
@@ -150,6 +152,92 @@ int testNameAndVersions() {
     return 0;
 }
 
+int testAutoLockTimer() {
+    custom::AutoLockTimer timer;
+    const auto isDue = [&](bool connected, uint64_t now) {
+        if (connected) timer.sawSession(1);
+        return timer.isDue(now);
+    };
+    CHECK(!isDue(false, 0));
+    CHECK(!isDue(false, 60'000)); // 접속한 적이 없으면 잠그지 않는다
+    timer.sawSession(0); // 연결에 실패한 시도
+    CHECK(!timer.isDue(60'500));
+    CHECK(!timer.isDue(100'500));
+    CHECK(!isDue(true, 101'000));
+    CHECK(!isDue(false, 102'000));
+    CHECK(!isDue(false, 111'999));
+    CHECK(!isDue(true, 112'000)); // 다시 접속하면 처음부터 기다린다
+    CHECK(!isDue(false, 113'000));
+    timer.sawSession(0); // 연결하지 못한 재접속은 잠금을 미루지 않는다
+    CHECK(!timer.isDue(122'999));
+    CHECK(timer.isDue(123'000));
+    CHECK(timer.retry(123'000)); // 잠긴 것을 확인하지 못했으면 다시 시도한다
+    CHECK(!isDue(false, 124'999));
+    CHECK(isDue(false, 125'000));
+    timer.done();
+    CHECK(!isDue(false, 200'000)); // 사용자가 직접 푼 뒤에 다시 잠그지 않는다
+
+    // 잠글 수 없는 PC에서는 몇 번 시도하고 그만둔다. 다음 접속에서는 처음부터 다시 한다.
+    for (uint64_t start : {300'000, 400'000}) {
+        CHECK(!isDue(true, start));
+        int attempts = 0;
+        for (uint64_t now = start + 1'000; now < start + 60'000; now += 1'000) {
+            if (!isDue(false, now)) continue;
+            ++attempts;
+            CHECK(timer.retry(now) == (attempts < custom::kAutoLockAttempts));
+        }
+        CHECK(attempts == custom::kAutoLockAttempts);
+    }
+    return 0;
+}
+
+int testAutoLockDecision() {
+    static int locks;
+    locks = 0;
+    const auto locked = [] { ++locks; return true; };
+    const auto failed = [] { ++locks; return false; };
+    CHECK(custom::tryAutoLock(JsonDoc::parse(R"({"directNetwork":{"enabled":true,"port":7445}})").root(), locked) && locks == 0);
+    CHECK(custom::tryAutoLock(JsonDoc::parse(R"({"autoLock":true})").root(), locked) && locks == 1);
+    CHECK(!custom::tryAutoLock(JsonDoc::parse(R"({"autoLock":true})").root(), failed) && locks == 2);
+    CHECK(!custom::tryAutoLock(JsonDoc::parse(custom::settingsFallback(true)).root(), locked) && locks == 2);
+    return 0;
+}
+
+int testAutoLockSetting() {
+    CHECK(!custom::isAutoLockOn(JsonDoc::parse("{}").root()));
+    CHECK(!custom::isAutoLockOn(JsonDoc::parse(R"({"autoLock":"yes"})").root()));
+    CHECK(custom::isAutoLockOn(JsonDoc::parse(R"({"autoLock":true})").root()));
+    // 서비스가 아니면 사용자 토큰을 얻지 못해 이 PC를 잠그지 않고 끝난다.
+    HANDLE token = nullptr;
+    DWORD session = 0;
+    CHECK(ProcessIdToSessionId(GetCurrentProcessId(), &session));
+    CHECK(!WTSQueryUserToken(session, &token));
+    std::printf("session locked: %s\n", custom::isSessionLocked(session) ? "yes" : "no");
+    CHECK(custom::lockSignedInUser());
+    return 0;
+}
+
+int testAutoLockCommand() {
+    static bool saved, canSave;
+    saved = false;
+    canSave = true;
+    const custom::AutoLockStore store{[] { return saved; }, [](bool on) { if (canSave) saved = on; return canSave; }};
+    const auto run = [&](std::vector<std::string> args, bool hasService) {
+        args.insert(args.begin(), {std::string("tunneldesk"), std::string("auto-lock")});
+        return custom::runAutoLock(args, hasService, store);
+    };
+    CHECK(run({"on"}, false) == 1 && !saved); // 원격으로 잠금을 풀 수 없는 PC
+    CHECK(run({"on"}, true) == 0 && saved);
+    CHECK(run({}, true) == 0 && saved);
+    CHECK(run({"of"}, true) == 1 && saved);
+    CHECK(run({"off", "x"}, true) == 1 && saved);
+    CHECK(run({"off"}, false) == 0 && !saved); // 끄는 것은 언제나 된다
+    canSave = false;
+    CHECK(run({"on"}, true) == 1 && !saved);
+    CHECK(isCliCommand({"tunneldesk", "auto-lock"}));
+    return 0;
+}
+
 // 이 PC에 켜진 WireGuard가 있으면 실제 목록의 첫 번째인지 확인한다. 주소와 이름은 출력하지 않는다.
 int testRealAdapters() {
     ULONG size = 65536;
@@ -174,7 +262,7 @@ int testRealAdapters() {
 int main() {
     for (auto test : {testWireGuardDetection, testWireGuardComesFirst, testNameLookupsKeepLanAddress, testChosenAddressSurvivesReorder,
                       testDirectNetworkDefault, testCodeLoginsSurviveRestart, testFirstTab, testUpstreamUpdatesAreOff,
-                      testNameAndVersions, testRealAdapters}) {
+                      testNameAndVersions, testAutoLockTimer, testAutoLockDecision, testAutoLockSetting, testAutoLockCommand, testRealAdapters}) {
         if (test() != 0) return 1;
     }
     std::puts("test_tunneldesk: ALL PASSED");
