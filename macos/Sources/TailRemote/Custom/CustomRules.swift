@@ -4,7 +4,7 @@ import Foundation
 /// 빌드할 때 모듈 이름이 TunnelDesk가 되므로 같은 이름의 타입을 만들지 않는다.
 enum CustomRules {
     /// APP-001: custom/version.json과 같아야 한다. tests/custom/mac-version.test.mjs가 확인한다.
-    static let version = "0.1.0"
+    static let version = "0.2.0"
     static let updatesDisabled = "TunnelDesk does not install TailRemote updates."
 
     static func versionSummary(upstream: String) -> String {

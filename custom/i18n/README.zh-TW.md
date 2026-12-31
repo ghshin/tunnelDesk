@@ -11,9 +11,9 @@ TunnelDesk 是以 [TailRemote](https://github.com/LewisOrton/tailremote) 為基�
 
 ## 目前狀態
 
-首個版本 0.1.0 以 TailRemote v2.5.1 為基礎。**Windows 安裝程式可從 [Releases](https://github.com/ghshin/tunnelDesk/releases) 下載。** 安裝程式沒有程式碼簽章，可能會出現「Windows 已保護您的電腦」提示。macOS 沒有安裝程式，需要[自行建置](../README.md#macos-빌드)（說明為韓文）。
+最新版本 0.2.0 以 TailRemote v2.6.0 為基礎。**Windows 安裝程式可從 [Releases](https://github.com/ghshin/tunnelDesk/releases) 下載。** 安裝程式沒有程式碼簽章，可能會出現「Windows 已保護您的電腦」提示。macOS 沒有安裝程式，需要[自行建置](../README.md#macos-빌드)（說明為韓文）。
 
-第一個版本（0.1.0）的變更：
+與 TailRemote 的不同：
 
 - 無論通道名稱為何，都能辨識 WireGuard 介面卡
 - 優先選擇 WireGuard 位址
@@ -22,6 +22,8 @@ TunnelDesk 是以 [TailRemote](https://github.com/LewisOrton/tailremote) 為基�
 - 同時顯示 TunnelDesk 版本及其所依據的 TailRemote 版本
 - 關閉原版的自動更新
 - 可與原版 TailRemote 分別安裝並同時執行
+- 重新啟動瀏覽器或主機後，仍保持以存取碼登入的狀態
+- 連線結束後自動鎖定主機（Windows，預設關閉）
 
 ## 文件
 

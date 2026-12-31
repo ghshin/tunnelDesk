@@ -11,9 +11,9 @@
 
 ## Status
 
-Version 0.1.0, the first version, is based on TailRemote v2.5.1. **Get the Windows installer from [Releases](https://github.com/ghshin/tunnelDesk/releases).** It is not code-signed, so Windows may show a "Windows protected your PC" warning. There is no installer for macOS; [build it yourself](../README.md#macos-빌드) (instructions in Korean).
+Version 0.2.0, the latest version, is based on TailRemote v2.6.0. **Get the Windows installer from [Releases](https://github.com/ghshin/tunnelDesk/releases).** It is not code-signed, so Windows may show a "Windows protected your PC" warning. There is no installer for macOS; [build it yourself](../README.md#macos-빌드) (instructions in Korean).
 
-Changes in the first version (0.1.0):
+Differences from TailRemote:
 
 - Recognize WireGuard adapters whatever the tunnel is named
 - Select the WireGuard address first
@@ -22,6 +22,8 @@ Changes in the first version (0.1.0):
 - Show both the TunnelDesk version and the TailRemote version it is based on
 - Turn off the original auto-update
 - Install and run alongside the original TailRemote
+- Stay signed in with the access code after restarting the browser or the host
+- Optionally lock the host when a session ends (Windows, off by default)
 
 ## Documentation
 

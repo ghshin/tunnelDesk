@@ -11,9 +11,9 @@ TunnelDesk é um projeto de área de trabalho remota baseado no [TailRemote](htt
 
 ## Estado atual
 
-A primeira versão, 0.1.0, é baseada no TailRemote v2.5.1. **O instalador para Windows está em [Releases](https://github.com/ghshin/tunnelDesk/releases).** Ele não tem assinatura de código, por isso o Windows pode mostrar o aviso "O Windows protegeu o computador". Não há instalador para macOS; é preciso [compilar por conta própria](../README.md#macos-빌드) (instruções em coreano).
+A versão mais recente, 0.2.0, é baseada no TailRemote v2.6.0. **O instalador para Windows está em [Releases](https://github.com/ghshin/tunnelDesk/releases).** Ele não tem assinatura de código, por isso o Windows pode mostrar o aviso "O Windows protegeu o computador". Não há instalador para macOS; é preciso [compilar por conta própria](../README.md#macos-빌드) (instruções em coreano).
 
-Mudanças da primeira versão (0.1.0):
+Diferenças em relação ao TailRemote:
 
 - Reconhecer adaptadores WireGuard independentemente do nome do túnel
 - Selecionar primeiro o endereço WireGuard
@@ -22,6 +22,8 @@ Mudanças da primeira versão (0.1.0):
 - Mostrar a versão do TunnelDesk e a versão do TailRemote em que ela se baseia
 - Desativar a atualização automática original
 - Instalar separadamente do TailRemote original e executar ao mesmo tempo
+- Manter o login feito com o código de acesso após reiniciar o navegador ou o host
+- Bloquear automaticamente o host quando a conexão termina (Windows, desativado por padrão)
 
 ## Documentação
 
