@@ -36,7 +36,7 @@ const KEPT_NAMES = [
   String.raw`"service", "tailremote"`,
   String.raw`"service"\) == "tailremote"`,
   String.raw`\['service'\], *'tailremote'`,
-  '"service": "tailremote"',
+  '"service": ?"tailremote"',
   "'service': 'tailremote'",
   String.raw`\["service"\] as\? String == "tailremote"`,
 ];

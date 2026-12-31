@@ -231,7 +231,7 @@ final class UnifiedAuthTests: XCTestCase {
         // CUSTOM(APP-010)
         let coded = try await call("device", cookie: code.sessionCookie())
         XCTAssertEqual(coded.status, 200)
-        try await server.configureDirect(DirectNetworkConfig(enabled: true, port: port, token: "A4K9M7"))
+        try await server.configureDirect(DirectNetworkConfig(enabled: true, port: 0, token: "A4K9M7")) // 시작할 때와 같은 값이라 포트를 다시 열지 않는다
         let rotated = try await call("device", cookie: code.sessionCookie())
         XCTAssertEqual(rotated.status, 401)
     }

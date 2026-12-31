@@ -59,7 +59,7 @@ test('macOS 앱은 원작자의 도메인을 쓰지 않고 서비스 이름은 �
   const path = 'macos/Sources/TailRemote/CLI.swift';
   assert.equal(isolate('"com.reddawn.tailremote.daemon"', path), '"io.github.ghshin.tunneldesk.daemon"');
   assert.equal(isolate('localPort: UInt16 = 17581; defaultPort = 7444', path), 'localPort: UInt16 = 17591; defaultPort = 7445');
-  for (const text of ['"service": "tailremote",', 'dict["service"] as? String == "tailremote"']) {
+  for (const text of ['"service": "tailremote",', '{"service":"tailremote","viewing":false}', 'dict["service"] as? String == "tailremote"']) {
     assert.equal(isolate(text, path), text);
   }
   assert.equal(isolate('port: 7444', 'macos/Tests/A.swift'), 'port: 7444');
