@@ -11,6 +11,8 @@ struct CodeLogins {
 
     /// 저장하지 못하면 false. 로그인은 되고 유지만 되지 않는다.
     func add(token: String, code: String) -> Bool {
+        // WG-003: 읽지 못한 설정에 저장하면 접속 코드와 신뢰한 기기가 지워진다.
+        guard !CustomRules.isSettingsFallback(SettingsStore.readDictionary(from: settings)) else { return false }
         do {
             try SettingsStore.update(at: settings) { root in
                 let saved = root[Self.settingsKey] as? [String] ?? []

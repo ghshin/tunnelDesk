@@ -85,6 +85,10 @@ final class CustomRulesTests: XCTestCase {
         XCTAssertFalse(logins.contains(token: tokens[1], code: "A4K9M7"))
         XCTAssertFalse(logins.contains(token: tokens[0], code: "A3K9M7"), "가장 오래된 것부터 지운다")
         XCTAssertFalse(try String(contentsOf: logins.settings, encoding: .utf8).contains(tokens[1]))
+
+        try Data("{broken".utf8).write(to: logins.settings)
+        XCTAssertFalse(logins.add(token: tokens[1], code: "A3K9M7"))
+        XCTAssertEqual(try Data(contentsOf: logins.settings), Data("{broken".utf8))
     }
 
     func testFirstTab() {
